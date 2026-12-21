@@ -1,0 +1,26 @@
+# ${VAR:default} = use environment variable VAR, or the default if it isn't set.
+# Docker Compose passes real values in; running locally falls back to the defaults.
+spring:
+  application:
+    name: dinecentral-backend
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${POSTGRES_DB:dinecentral}
+    username: ${POSTGRES_USER:dinecentral}
+    password: ${POSTGRES_PASSWORD:dinecentral_dev_password}
+  jpa:
+    hibernate:
+      # "validate": Hibernate only CHECKS that entities match the tables Flyway built.
+      # Flyway owns the schema, Hibernate never changes it.
+      ddl-auto: validate
+    open-in-view: false   # avoid lazy-loading surprises in the web layer (a known pitfall)
+  flyway:
+    enabled: true
+
+server:
+  port: 8080
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
