@@ -1,0 +1,160 @@
+# DineCentral Study Guide (plain English, no code)
+
+How to use this: read one section at a time. After each one, close the page and try to say it out loud in your own words, in 2 or 3 sentences. If you get stuck, that is the exact spot to tell me about. Nobody is grading you.
+
+This covers what we've built so far: the menu, logging in, and ordering and paying.
+
+---
+
+## 1. The whole app as a real restaurant
+
+Think of DineCentral as a restaurant with four parts:
+
+| In the restaurant | In our app | Technology |
+|---|---|---|
+| The **menu card and dining room** that the customer sees and touches | The website in the browser | React |
+| The **waiter** who takes your request to the back and brings back the answer | The backend server | Spring Boot |
+| The **storeroom with ledgers** where everything is written down permanently | The database | PostgreSQL |
+| The **doorman** who checks wristbands | The security part of the backend | Spring Security |
+
+Two big ideas to hold on to:
+
+1. **The website is never in charge.** A customer can poke around in their own browser and change anything they see. So the website only *asks*; the backend *decides*.
+2. **The database is the memory.** If the server restarts, nothing is lost, because everything important is in the database.
+
+**Say it back:** "What does each of the three main parts do, and why can't the website be in charge?"
+
+---
+
+## 2. What happens when you open the menu (a story in 6 steps)
+
+You click the "Pizza" tile.
+
+1. **The website asks the waiter:** "Please give me all the pizzas."
+2. **The doorman glances at the request.** The menu is public, so he waves it through.
+3. **The waiter's front desk (the *controller*)** hears the request. It only listens and hands things on. It makes no decisions.
+4. **The manager (the *service*)** is where the actual decisions live. For the menu there are almost none. For orders there are many.
+5. **The storeroom clerk (the *repository*)** is the only one who talks to the ledgers (the database). He fetches the pizza rows.
+6. The answer travels back the same way, gets turned into a simple text format (JSON), and the website draws the cards on screen.
+
+**Why split the backend into front desk, manager and clerk?** So each person has one job. If we change how data is stored, only the clerk changes. If we change a rule, only the manager changes. It keeps a growing app from turning into a tangle.
+
+**Say it back:** "I click a category. What are the six steps, and what is each person's one job?"
+
+---
+
+## 3. Why the same thing exists in three shapes
+
+A pizza exists in three forms, and beginners always ask why:
+
+- **A row in the database table:** the official ledger entry.
+- **An "entity" in the code:** the same entry, but as a Java object the code can work with.
+- **A "DTO" in the answer to the website:** a copy shaped for display.
+
+Analogy: the ledger in the storeroom has internal columns (supplier code, internal notes, cost price). The **menu card** you hand a customer shows only the name, description and price. The DTO is the menu card.
+
+**What would go wrong without the menu card?** If you handed customers the raw ledger page, they would see things they shouldn't (for example, password hashes for users), and any time you reorganized the ledger, every customer's menu would break.
+
+**Say it back:** "Why don't we send database objects straight to the website?"
+
+---
+
+## 4. Logging in: the wristband story
+
+**Step A: Signing up.** You give an email and a password. The server **never writes your password down**. It runs it through a one-way scrambler (BCrypt) and stores only the scrambled result. Think of it as a meat grinder: easy to turn steak into mince, impossible to turn mince back into steak. When you log in later, the server grinds what you typed and compares the two mince piles. The scrambler is also deliberately *slow*, so if a thief steals the database, trying billions of guesses is too expensive.
+
+**Step B: Logging in.** If the password matches, the doorman gives you a **wristband** (this is the *JWT*, a signed token). It says "Customer number 7, role: customer" and carries an expiry time and a stamp made by a stamping machine that only the restaurant owns.
+
+**Step C: Every later visit.** You show your wristband. The doorman checks the stamp is genuine and not expired. He does **not** phone the office or look anything up. That is why it's called *stateless*: the doorman remembers nobody, the wristband itself is the proof.
+
+**What if someone fakes a wristband?** They can't make the stamp without the owner's machine (the secret key), so the check fails.
+
+**The honest downsides** (an interviewer likes it when you say these yourself):
+- You can't cancel a wristband early. It is valid until it expires, so we make it expire in an hour.
+- The browser keeps the wristband in a place that a malicious script on the page could read. That's a known trade-off we chose for simplicity.
+
+**Two door answers to remember:**
+- **401** means "I don't know who you are" (no wristband or a bad one).
+- **403** means "I know you, but you're not allowed in here" (for example a customer trying to enter the manager's office).
+
+**Role rule:** when you sign up, the *server* decides you are a customer. If the sign-up form allowed you to choose your own role, anyone could make themselves a manager.
+
+**Say it back:** "Why don't we store passwords? What is the wristband and why can't it be forged?"
+
+---
+
+## 5. Ordering and paying: why the server does the maths
+
+**The tempting mistake:** the website adds up the cart and sends "Total: $39" to the server. A cheeky customer changes it to $0.01 in their browser.
+
+**What we do instead:**
+1. The website sends only *what* you want and *how many* ("2 BBQ Chicken, 1 Diavola").
+2. The server looks up the real prices in its own ledger and does the maths.
+3. The server writes a **copy of each name and price onto the order line**. This is like writing the price on the receipt. If the menu price changes next week, last week's receipt must not change.
+
+**All-or-nothing:** saving an order means saving the order *and* all its lines. This happens in one **transaction**, like a cashier who either completes the whole sale or tears up the receipt. You never end up with half an order.
+
+**You can only see your own orders.** If you ask for someone else's order, we answer "not found" (not "forbidden"), so people can't even discover which order numbers exist.
+
+**Order status is a one-way staircase:** waiting for payment, paid, being prepared, ready, completed. You can't jump from "ready" back to "waiting for payment". The staircase is written down in one place in the code.
+
+**Paying, in 5 steps:**
+1. The server creates the order (unpaid).
+2. The server asks the payment company: "Please make a payment page for this order."
+3. The browser goes to that page, and the customer pays there. (With Stripe, our server never sees the card number. That's the whole point.)
+4. The browser comes back to our site saying "I paid!"
+5. **Our server doesn't believe the browser.** It phones the payment company: "Was that really paid?" Only then does it mark the order as paid.
+
+Analogy for step 5: someone hands you a note saying "I paid the bill, trust me." You check with the bank.
+
+**Mock vs Stripe:** right now the "payment company" is a pretend one we wrote ourselves (so the project runs on any computer with no account). Stripe's code is written too but untested until you get a free test key. Both plug into the same socket (an *interface*), so the rest of the app doesn't know or care which one is used.
+
+**Say it back:** "Why does the server recalculate prices, and why does it phone the payment company instead of believing the browser?"
+
+---
+
+## 6. The bug we found, in plain words
+
+After paying, the page showed an error even though the payment had worked.
+
+**What really happened:** the website accidentally sent the "I paid" message **twice at the same instant**. Two clerks both grabbed the same order card, saw "unpaid", and both tried to write "paid". The system has a safety rule: *the second clerk is stopped if the card changed since he picked it up.* (That's *optimistic locking*, a version number on the card.) The rule worked perfectly. The problem was that the stopped clerk then told the customer "error", even though the first clerk had already done the job.
+
+**The lesson:** when the same request arrives twice, the second one should just say "already done, here it is" instead of failing. This is called being **idempotent** (doing it twice gives the same result as doing it once). Double-clicks, bad Wi-Fi and retries make this happen in real life.
+
+**Why it's a good interview story:** it shows you test the real thing, find a problem the automatic tests missed, understand the cause, fix it properly, and then write a test to stop it coming back.
+
+---
+
+## 7. Tiny glossary (one line each)
+
+- **Frontend:** the part that runs in the browser.
+- **Backend:** the part that runs on the server.
+- **API:** the list of requests the backend understands.
+- **REST:** a tidy style for designing an API (nouns in the address, verbs like GET/POST).
+- **JSON:** the plain-text format for sending data between them.
+- **Database:** permanent organized storage. **Table:** one list inside it. **Row:** one entry.
+- **Foreign key:** a column pointing at a row in another table (an order pointing at its customer).
+- **Migration:** a numbered script that changes the database's shape, kept in git.
+- **Transaction:** a group of changes that either all happen or none do.
+- **Hash:** a one-way scramble. **Salt:** random extra added before scrambling.
+- **Token / JWT:** a signed pass (the wristband).
+- **Authentication:** proving who you are. **Authorization:** what you're allowed to do.
+- **Idempotent:** safe to do twice.
+- **Docker:** packs the database and backend so they run the same on any computer.
+- **Test:** a small program that checks our program. **Unit test:** checks one small piece. **Integration test:** checks the pieces together with a real database.
+
+---
+
+## 8. Your three "say it back" tasks
+
+Write or say your answers in your own words. Short is fine, and "I don't get this part" is a perfectly good answer.
+
+1. In one minute, describe the journey of a click on a category tile.
+2. In one minute, describe what happens from clicking "Pay now" to seeing "order is paid".
+3. Pick any one idea from sections 4 to 6 that you'd like me to explain a different way.
+
+---
+
+## 9. What we will not do until you're ready
+
+No more code walk-throughs and no more quizzes. When you feel comfortable with these sections, we can build a short "interview answers" file together, in your words, one topic at a time.
