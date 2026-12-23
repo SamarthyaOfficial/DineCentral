@@ -23,3 +23,51 @@ export interface Branch {
   address: string
   phone: string | null // `string | null` is a union type: it's a string OR null
 }
+
+// ---- Phase 2: auth, orders, payments (mirror the backend DTOs) ----
+export type Role = 'CUSTOMER' | 'STAFF' | 'MANAGER' // a union of exact string values
+
+export interface User {
+  id: number
+  email: string
+  fullName: string
+  role: Role
+}
+
+export interface AuthResponse {
+  token: string
+  expiresInSeconds: number
+  user: User
+}
+
+export type OrderStatus = 'PENDING_PAYMENT' | 'PAID' | 'PREPARING' | 'READY' | 'COMPLETED' | 'CANCELLED'
+
+export interface OrderLine {
+  menuItemId: number
+  name: string
+  unitPrice: number
+  quantity: number
+  lineTotal: number
+}
+
+export interface Order {
+  id: number
+  status: OrderStatus
+  total: number
+  branchId: number
+  branchName: string
+  createdAt: string // ISO timestamp
+  paidAt: string | null
+  items: OrderLine[]
+}
+
+export interface CheckoutResponse {
+  checkoutUrl: string
+  provider: 'stripe' | 'mock'
+}
+
+// What we SEND when creating an order: ids and quantities only, never prices.
+export interface CreateOrderPayload {
+  branchId: number
+  items: { menuItemId: number; quantity: number }[]
+}

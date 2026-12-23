@@ -1,0 +1,19 @@
+import { describe, expect, it } from 'vitest'
+import { describeProblem } from './api'
+
+describe('describeProblem', () => {
+  it('prefers per-field validation messages', () => {
+    const r = describeProblem(400, { detail: 'Validation failed', fields: { email: 'must be a valid email' } })
+    expect(r.message).toBe('email: must be a valid email')
+    expect(r.fields.email).toBeDefined()
+  })
+
+  it('uses the server detail otherwise', () => {
+    expect(describeProblem(401, { detail: 'Invalid email or password' }).message).toBe('Invalid email or password')
+  })
+
+  it('falls back to a generic message when the body is not JSON', () => {
+    expect(describeProblem(500, null).message).toContain('500')
+    expect(describeProblem(404, null).message).toBe('Not found')
+  })
+})

@@ -1,12 +1,100 @@
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
+import { useCart } from '../cart/CartProvider'
+import StatusMessage from '../components/StatusMessage'
+import { createOrder, fetchBranches, startCheckout } from '../lib/api'
+import { formatPrice } from '../lib/money'
+import { track } from '../lib/track'
+import { useApi } from '../lib/useApi'
 
-/** Placeholder: real checkout (login, order creation, Stripe) arrives in Phase 2. */
 export default function CheckoutPage() {
+  const cart = useCart()
+  const branches = useApi(fetchBranches, 'branches')
+  const [branchId, setBranchId] = useState<number | null>(null)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+
+  // Default to the first branch until the user picks one.
+  const selectedBranch = branchId ?? branches.data?.[0]?.id ?? null
+
+  if (cart.lines.length === 0) {
+    return (
+      <div>
+        <h1 className="text-2xl font-bold">Checkout</h1>
+        <p id="checkout-empty" className="mt-3 text-gray-600">
+          Your cart is empty. <Link to="/menu" className="text-orange-700 underline">Browse the menu</Link>.
+        </p>
+      </div>
+    )
+  }
+
+  async function pay() {
+    if (selectedBranch === null) return
+    setBusy(true)
+    setError(null)
+    try {
+      // 1. Create the order. We send ONLY ids + quantities; the server prices everything.
+      const order = await createOrder({
+        branchId: selectedBranch,
+        items: cart.lines.map((l) => ({ menuItemId: l.itemId, quantity: l.quantity })),
+      })
+      track('payment_submitted', { total: order.total })
+      // 2. Ask the server for a payment page, then send the browser there.
+      const checkout = await startCheckout(order.id)
+      window.location.assign(checkout.checkoutUrl)
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Could not start checkout')
+      setBusy(false)
+    }
+  }
+
   return (
-    <div>
+    <div className="max-w-xl">
       <h1 className="text-2xl font-bold">Checkout</h1>
-      <p id="checkout-placeholder" className="mt-3 text-gray-600">
-        Online checkout is coming soon. <Link to="/cart" className="text-orange-700 underline">Back to cart</Link>
+
+      <section aria-labelledby="summary-heading" className="mt-4">
+        <h2 id="summary-heading" className="font-semibold">Order summary</h2>
+        <ul className="mt-2 divide-y divide-gray-200 rounded-lg border border-gray-200">
+          {cart.lines.map((l) => (
+            <li key={l.itemId} className="flex justify-between p-3 text-sm">
+              <span>{l.quantity} × {l.name}</span>
+              <span>{formatPrice(l.price * l.quantity)}</span>
+            </li>
+          ))}
+        </ul>
+        <p className="mt-2 text-right text-lg font-semibold" id="checkout-total">
+          Estimated total: {formatPrice(cart.total)}
+        </p>
+        <p className="text-right text-xs text-gray-500">The final total is calculated by our server.</p>
+      </section>
+
+      <section aria-labelledby="branch-heading" className="mt-6">
+        <h2 id="branch-heading" className="font-semibold">Pick-up branch</h2>
+        <StatusMessage loading={branches.loading} error={branches.error} />
+        {branches.data && (
+          <div className="mt-2">
+            <label htmlFor="branch-select" className="sr-only">Pick-up branch</label>
+            <select id="branch-select" value={selectedBranch ?? ''} onChange={(e) => setBranchId(Number(e.target.value))}
+              className="w-full rounded-lg border border-gray-300 px-3 py-2">
+              {branches.data.map((b) => (
+                <option key={b.id} value={b.id}>{b.name}, {b.address}</option>
+              ))}
+            </select>
+          </div>
+        )}
+      </section>
+
+      {error && (
+        <p role="alert" id="checkout-error" className="mt-4 rounded-lg bg-red-50 p-3 text-red-700">{error}</p>
+      )}
+
+      <button type="button" id="pay-button" data-track="pay-button" onClick={pay}
+        disabled={busy || selectedBranch === null}
+        className="mt-6 w-full rounded-lg bg-orange-600 py-3 font-medium text-white hover:bg-orange-700 disabled:opacity-60">
+        {busy ? 'Preparing payment…' : 'Pay now'}
+      </button>
+      <p className="mt-2 text-center text-xs text-gray-500">
+        Test mode: no real money is taken. With Stripe enabled use card 4242 4242 4242 4242.
       </p>
     </div>
   )

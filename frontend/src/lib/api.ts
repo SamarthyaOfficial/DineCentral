@@ -1,17 +1,63 @@
-import type { Branch, Category, MenuItem } from './types'
+import { clearSession, getToken } from './authStore'
+import type {
+  AuthResponse,
+  Branch,
+  Category,
+  CheckoutResponse,
+  CreateOrderPayload,
+  MenuItem,
+  Order,
+  User,
+} from './types'
 
-// One small helper does the fetch + error handling for every endpoint.
-// <T> is a GENERIC: a placeholder for "whatever type the caller expects back".
-// getJson<Category[]>('/api/categories') returns Promise<Category[]>.
-async function getJson<T>(url: string): Promise<T> {
-  const res = await fetch(url)
+/** An error that remembers the HTTP status, so the UI can react to 401/409/422 differently. */
+export class ApiError extends Error {
+  status: number
+  fields: Record<string, string>
+
+  constructor(status: number, message: string, fields: Record<string, string> = {}) {
+    super(message)
+    this.status = status
+    this.fields = fields
+  }
+}
+
+/** Turns the backend's problem-details JSON ({ detail, fields }) into a readable message. */
+export function describeProblem(status: number, body: unknown): { message: string; fields: Record<string, string> } {
+  const b = (body ?? {}) as { detail?: string; fields?: Record<string, string> }
+  const fields = b.fields ?? {}
+  const fieldText = Object.entries(fields)
+    .map(([name, msg]) => `${name}: ${msg}`)
+    .join('; ')
+  const message = fieldText || b.detail || (status === 404 ? 'Not found' : `Server error (HTTP ${status})`)
+  return { message, fields }
+}
+
+// One helper for every request. <T> = the type the caller expects back.
+// If the user is logged in, the JWT goes in the Authorization header automatically.
+async function request<T>(method: 'GET' | 'POST', url: string, body?: unknown): Promise<T> {
+  const token = getToken()
+  const res = await fetch(url, {
+    method,
+    headers: {
+      ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}),
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    },
+    body: body !== undefined ? JSON.stringify(body) : undefined,
+  })
+
   if (!res.ok) {
-    throw new Error(res.status === 404 ? 'Not found' : `Server error (HTTP ${res.status})`)
+    const parsed: unknown = await res.json().catch(() => null) // the error body may not be JSON
+    // A 401 while holding a token means it expired or is invalid: drop it so the UI shows "log in".
+    if (res.status === 401 && token) clearSession()
+    const { message, fields } = describeProblem(res.status, parsed)
+    throw new ApiError(res.status, message, fields)
   }
   return (await res.json()) as T
 }
 
-export const fetchCategories = () => getJson<Category[]>('/api/categories')
+// ---- menu (public) ----
+export const fetchCategories = () => request<Category[]>('GET', '/api/categories')
 
 export interface ItemFilters {
   category?: string
@@ -23,9 +69,26 @@ export function fetchItems(filters: ItemFilters = {}): Promise<MenuItem[]> {
   if (filters.category) params.set('category', filters.category)
   if (filters.q) params.set('q', filters.q)
   const qs = params.toString()
-  return getJson<MenuItem[]>(`/api/menu-items${qs ? `?${qs}` : ''}`)
+  return request<MenuItem[]>('GET', `/api/menu-items${qs ? `?${qs}` : ''}`)
 }
 
-export const fetchItem = (id: number) => getJson<MenuItem>(`/api/menu-items/${id}`)
+export const fetchItem = (id: number) => request<MenuItem>('GET', `/api/menu-items/${id}`)
+export const fetchBranches = () => request<Branch[]>('GET', '/api/branches')
 
-export const fetchBranches = () => getJson<Branch[]>('/api/branches')
+// ---- auth ----
+export const register = (email: string, password: string, fullName: string) =>
+  request<AuthResponse>('POST', '/api/auth/register', { email, password, fullName })
+
+export const login = (email: string, password: string) =>
+  request<AuthResponse>('POST', '/api/auth/login', { email, password })
+
+export const fetchMe = () => request<User>('GET', '/api/auth/me')
+
+// ---- orders (login required) ----
+export const createOrder = (payload: CreateOrderPayload) => request<Order>('POST', '/api/orders', payload)
+export const startCheckout = (orderId: number) =>
+  request<CheckoutResponse>('POST', `/api/orders/${orderId}/checkout`)
+export const confirmPayment = (orderId: number, reference: string) =>
+  request<Order>('POST', `/api/orders/${orderId}/confirm-payment`, { reference })
+export const fetchOrders = () => request<Order[]>('GET', '/api/orders')
+export const fetchOrder = (id: number) => request<Order>('GET', `/api/orders/${id}`)

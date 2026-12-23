@@ -1,10 +1,12 @@
 import { Link, Outlet, useLocation } from 'react-router-dom'
+import { useAuth } from '../auth/AuthProvider'
 import { useCart } from '../cart/CartProvider'
 import SearchBar from './SearchBar'
 
 /** Page frame shared by every route. <Outlet /> is where the current page renders. */
 export default function Layout() {
   const { count } = useCart()
+  const { user, signOut } = useAuth()
   const { pathname } = useLocation()
   // The home page has its own large search bar, so we don't show two on one page.
   const showHeaderSearch = pathname !== '/'
@@ -32,15 +34,34 @@ export default function Layout() {
               <SearchBar />
             </div>
           )}
+          <div className="ml-auto flex items-center gap-3 text-sm">
+            {user ? (
+              <>
+                <Link to="/orders" id="nav-orders" data-track="nav-orders" className="hover:underline">
+                  My orders
+                </Link>
+                <span className="text-gray-600" id="nav-user">Hi, {user.fullName.split(' ')[0]}</span>
+                <button type="button" id="nav-logout" data-track="nav-logout" onClick={signOut}
+                  className="rounded border border-gray-300 px-2 py-1 hover:bg-gray-50">
+                  Log out
+                </button>
+              </>
+            ) : (
+              <>
+                <Link to="/login" id="nav-login" data-track="nav-login" className="hover:underline">Log in</Link>
+                <Link to="/register" id="nav-register" data-track="nav-register" className="hover:underline">Sign up</Link>
+              </>
+            )}
           <Link
             to="/cart"
             id="nav-cart"
             data-track="nav-cart"
             aria-label={`Cart, ${count} items`}
-            className="ml-auto rounded-lg border border-gray-300 px-3 py-1.5 text-sm hover:bg-gray-50"
+            className="rounded-lg border border-gray-300 px-3 py-1.5 hover:bg-gray-50"
           >
             🛒 Cart ({count})
           </Link>
+          </div>
         </div>
       </header>
       <main id="main" className="mx-auto max-w-5xl p-4">

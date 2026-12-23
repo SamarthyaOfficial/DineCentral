@@ -17,6 +17,7 @@ interface CartApi {
   add: (line: Omit<CartLine, 'quantity'>, qty?: number) => void
   remove: (itemId: number) => void
   setQty: (itemId: number, quantity: number) => void
+  clear: () => void
 }
 
 // Context = a way to share data with every component below the provider, without passing
@@ -50,6 +51,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       add: (line, qty) => setLines((prev) => addLine(prev, line, qty)),
       remove: (itemId) => setLines((prev) => removeLine(prev, itemId)),
       setQty: (itemId, quantity) => setLines((prev) => setQuantity(prev, itemId, quantity)),
+      clear: () => setLines([]),
     }),
     [lines],
   )
