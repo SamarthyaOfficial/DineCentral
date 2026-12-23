@@ -2,7 +2,7 @@
 
 A restaurant operations platform for **customers** (menu, cart, checkout, live order tracking), **staff** (clock in/out, kitchen display) and **managers** (attendance, sales, branches).
 
-> Status: **Phase 1**, the storefront MVP: browse by category, search, item pages and a cart, on seeded data (6 categories, 36 items, 2 branches). Features arrive phase by phase (see [Roadmap](#roadmap)).
+> Status: **Phase 2**: browse and search the menu, sign up / log in (JWT, roles), place orders priced by the server, pay (Stripe test mode or a built-in mock) and see order history. Features arrive phase by phase (see [Roadmap](#roadmap)).
 
 **Stack:** Java 21 · Spring Boot 3 · Spring Data JPA · Flyway · PostgreSQL · React · Vite · TypeScript · Tailwind · Docker Compose
 
@@ -36,7 +36,32 @@ Then open:
 
 You should see the storefront home page with a search bar, category tiles and a menu loaded from PostgreSQL. The database is created and seeded automatically by Flyway migrations. Stop with `Ctrl+C`; wipe the database with `docker compose down -v`.
 
-## API (read-only so far)
+## Demo accounts
+
+Created automatically on startup (disable with `APP_SEED_DEMO_USERS=false`). Password for all: `Password123!`
+
+| Email | Role |
+|---|---|
+| `customer@dinecentral.local` | CUSTOMER |
+| `staff@dinecentral.local` | STAFF |
+| `manager@dinecentral.local` | MANAGER |
+
+You can also just click **Sign up** to create your own customer account.
+
+## Payments: mock by default, Stripe test mode optional
+
+By default `PAYMENT_PROVIDER=mock`: checkout "pays" instantly, no account needed, and the UI says it is test mode.
+
+To use real **Stripe Checkout in test mode** (free):
+1. Create a free Stripe account and copy your **test** secret key (`sk_test_...`) from the dashboard (Developers → API keys, with Test mode on).
+2. In `.env` set `PAYMENT_PROVIDER=stripe` and `STRIPE_SECRET_KEY=sk_test_...`, then `docker compose up --build -d`.
+3. At checkout use card `4242 4242 4242 4242`, any future expiry, any CVC.
+
+The backend refuses to start with a non-`sk_test_` key. Never commit `.env`.
+
+## API
+
+Public: menu and branches. Everything else requires `Authorization: Bearer <token>` (get one from login). Try it in Swagger UI.
 
 | Endpoint | Description |
 |---|---|
@@ -44,6 +69,13 @@ You should see the storefront home page with a search bar, category tiles and a 
 | `GET /api/menu-items?category=pizza&q=chicken` | Available items; both filters optional |
 | `GET /api/menu-items/{id}` | One item, or `404` |
 | `GET /api/branches` | The restaurant branches |
+| `POST /api/auth/register` | Create a CUSTOMER account, returns a token |
+| `POST /api/auth/login` | Returns a token |
+| `GET /api/auth/me` | Current user (login required) |
+| `POST /api/orders` | Create an order from item ids + quantities (server prices it) |
+| `POST /api/orders/{id}/checkout` | Start payment, returns where to send the browser |
+| `POST /api/orders/{id}/confirm-payment` | Verify payment with the provider and mark the order paid |
+| `GET /api/orders`, `GET /api/orders/{id}` | Your own orders only |
 
 ## Running without Docker for the backend (faster dev loop)
 
@@ -56,7 +88,7 @@ cd backend && mvn spring-boot:run # backend on your machine (needs JDK 21+)
 
 ```bash
 cd backend && mvn test            # JUnit 5 + Mockito + Testcontainers (integration tests need Docker running)
-cd frontend && npm test           # Vitest: cart logic, tracking helper, Analytics component
+cd frontend && npm test           # Vitest: cart logic, tracking, Analytics, ProtectedRoute, safeNext
 cd frontend && npm run build      # type-checks (tsc) then builds
 cd frontend && npm run lint       # oxlint
 ```
@@ -83,7 +115,7 @@ The storefront is prepared for an external analytics tracker but does not depend
 
 - [x] **Phase 0**: skeleton, Docker Compose, hello endpoint
 - [x] **Phase 1**: storefront MVP (menu, search, cart, seed data)
-- [ ] Phase 2: auth (JWT, roles), orders, Stripe test checkout
+- [x] **Phase 2**: auth (JWT, roles), orders, Stripe test checkout
 - [ ] Phase 3: live order tracking + kitchen display
 - [ ] Phase 4: staff clock in/out, shifts
 - [ ] Phase 5: manager dashboard
@@ -91,4 +123,4 @@ The storefront is prepared for an external analytics tracker but does not depend
 
 ## Screenshots
 
-_To add: home page, category page, item page, cart. (Run the app and take them.)_
+_To add: home page, item page, cart, checkout, order history. (Run the app and take them.)_
