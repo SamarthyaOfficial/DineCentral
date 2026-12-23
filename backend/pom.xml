@@ -23,6 +23,8 @@
     <!-- Compile for Java 21 even if your JDK is newer (you have 22). -->
     <java.version>21</java.version>
     <springdoc.version>2.8.9</springdoc.version>
+    <jjwt.version>0.13.0</jjwt.version>
+    <stripe.version>35.0.0</stripe.version>
   </properties>
 
   <dependencies>
@@ -45,6 +47,36 @@
     <dependency>
       <groupId>org.springframework.boot</groupId>
       <artifactId>spring-boot-starter-actuator</artifactId>
+    </dependency>
+
+    <!-- Spring Security: the filter chain, password encoding, role checks -->
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-security</artifactId>
+    </dependency>
+    <!-- JJWT: create and verify signed JSON Web Tokens -->
+    <dependency>
+      <groupId>io.jsonwebtoken</groupId>
+      <artifactId>jjwt-api</artifactId>
+      <version>${jjwt.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>io.jsonwebtoken</groupId>
+      <artifactId>jjwt-impl</artifactId>
+      <version>${jjwt.version}</version>
+      <scope>runtime</scope>
+    </dependency>
+    <dependency>
+      <groupId>io.jsonwebtoken</groupId>
+      <artifactId>jjwt-jackson</artifactId>
+      <version>${jjwt.version}</version>
+      <scope>runtime</scope>
+    </dependency>
+    <!-- Stripe official Java SDK (used only when a Stripe test key is configured) -->
+    <dependency>
+      <groupId>com.stripe</groupId>
+      <artifactId>stripe-java</artifactId>
+      <version>${stripe.version}</version>
     </dependency>
 
     <!-- Postgres JDBC driver (the "phone line" from Java to Postgres) -->
@@ -74,6 +106,11 @@
     <dependency>
       <groupId>org.springframework.boot</groupId>
       <artifactId>spring-boot-starter-test</artifactId>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.springframework.security</groupId>
+      <artifactId>spring-security-test</artifactId>
       <scope>test</scope>
     </dependency>
     <!-- Testcontainers: starts a throwaway real Postgres in Docker for integration tests -->

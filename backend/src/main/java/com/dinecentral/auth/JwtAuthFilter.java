@@ -1,0 +1,46 @@
+package com.dinecentral.auth;
+
+import jakarta.servlet.FilterChain;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import java.io.IOException;
+import java.util.List;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.stereotype.Component;
+import org.springframework.web.filter.OncePerRequestFilter;
+
+/**
+ * Runs once per request, BEFORE the controllers. If there is a valid
+ * "Authorization: Bearer <token>" header, it records "this request is user X with role Y"
+ * in the SecurityContext. If not, it does nothing and the request stays anonymous: the
+ * authorization rules in SecurityConfig then decide whether anonymous is allowed.
+ */
+@Component
+public class JwtAuthFilter extends OncePerRequestFilter {
+
+    private static final String PREFIX = "Bearer ";
+
+    private final JwtService jwtService;
+
+    public JwtAuthFilter(JwtService jwtService) {
+        this.jwtService = jwtService;
+    }
+
+    @Override
+    protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
+            throws ServletException, IOException {
+        String header = request.getHeader("Authorization");
+        if (header != null && header.startsWith(PREFIX)) {
+            jwtService.verify(header.substring(PREFIX.length())).ifPresent(user -> {
+                // Spring's convention: role names are prefixed with ROLE_ for hasRole() checks.
+                var auth = new UsernamePasswordAuthenticationToken(
+                        user, null, List.of(new SimpleGrantedAuthority("ROLE_" + user.role().name())));
+                SecurityContextHolder.getContext().setAuthentication(auth);
+            });
+        }
+        chain.doFilter(request, response); // always continue down the chain
+    }
+}

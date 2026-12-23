@@ -16,6 +16,14 @@ spring:
   flyway:
     enabled: true
 
+app:
+  jwt:
+    # DEV-ONLY fallback so a fresh clone starts. Real deployments MUST set JWT_SECRET (32+ chars).
+    secret: ${JWT_SECRET:dev-only-secret-change-me-please-0123456789}
+    expiration-minutes: ${JWT_EXPIRATION_MINUTES:60}
+  seed-demo-users: ${APP_SEED_DEMO_USERS:true}
+  demo-password: ${APP_DEMO_PASSWORD:Password123!}
+
 server:
   port: 8080
 

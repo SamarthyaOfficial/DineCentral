@@ -7,15 +7,10 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.dinecentral.AbstractIntegrationTest;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.springframework.test.web.servlet.MockMvc;
-import org.testcontainers.containers.PostgreSQLContainer;
-import org.testcontainers.junit.jupiter.Container;
-import org.testcontainers.junit.jupiter.Testcontainers;
 
 /**
  * INTEGRATION TEST: boots the whole Spring app against a REAL Postgres (a disposable Docker
@@ -24,15 +19,7 @@ import org.testcontainers.junit.jupiter.Testcontainers;
  * catches what unit tests can't: wrong SQL, broken mappings, missing migrations.
  * Requires Docker to be running.
  */
-@SpringBootTest
-@AutoConfigureMockMvc
-@Testcontainers
-class MenuApiIntegrationTest {
-
-    // @ServiceConnection auto-wires the datasource URL/user/password to this container.
-    @Container
-    @ServiceConnection
-    static PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>("postgres:16-alpine");
+class MenuApiIntegrationTest extends AbstractIntegrationTest {
 
     @Autowired
     MockMvc mvc;
