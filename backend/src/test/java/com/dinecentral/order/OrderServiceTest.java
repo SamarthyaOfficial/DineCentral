@@ -3,6 +3,7 @@ package com.dinecentral.order;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -25,7 +26,10 @@ import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.BeanUtils;
+import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.test.util.ReflectionTestUtils;
+import org.springframework.transaction.support.TransactionCallback;
+import org.springframework.transaction.support.TransactionTemplate;
 
 /** Unit tests for the rules that protect us from a dishonest or careless client. */
 class OrderServiceTest {
@@ -35,6 +39,7 @@ class OrderServiceTest {
     private final BranchRepository branches = mock(BranchRepository.class);
     private final UserRepository users = mock(UserRepository.class);
     private final PaymentGateway gateway = mock(PaymentGateway.class);
+    private final TransactionTemplate tx = mock(TransactionTemplate.class);
     private final Clock clock = Clock.fixed(Instant.parse("2026-01-01T12:00:00Z"), ZoneOffset.UTC);
 
     private OrderService service;
@@ -43,10 +48,12 @@ class OrderServiceTest {
 
     @BeforeEach
     void setUp() {
-        service = new OrderService(orders, menuItems, branches, users, gateway, clock, "http://localhost:5173/");
+        service = new OrderService(orders, menuItems, branches, users, gateway, clock, tx, "http://localhost:5173/");
         ReflectionTestUtils.setField(branch, "id", 1L);
         when(branches.findById(1L)).thenReturn(Optional.of(branch));
         when(orders.save(any(Order.class))).thenAnswer(inv -> inv.getArgument(0));
+        // Run the transactional callback directly (no real transaction in a unit test).
+        when(tx.execute(any())).thenAnswer(inv -> inv.<TransactionCallback<Object>>getArgument(0).doInTransaction(null));
     }
 
     private static MenuItem item(long id, String name, String price, boolean available) {
@@ -151,6 +158,27 @@ class OrderServiceTest {
 
         assertThat(dto.status()).isEqualTo("PAID");
         verify(gateway, never()).isPaid(any()); // no second provider call
+    }
+
+    @Test
+    void losingARaceToAConcurrentConfirmReturnsThePaidOrderInsteadOfAnError() {
+        Order o = pendingOrderWithReference("ref_1");
+        o.markPaid(Instant.now(clock)); // the "winner" request has already paid it
+        // our own attempt fails at commit with an optimistic-lock conflict
+        doThrow(new OptimisticLockingFailureException("version conflict")).when(tx).execute(any());
+
+        OrderDto dto = service.confirmPayment(5L, 10L, "ref_1");
+
+        assertThat(dto.status()).isEqualTo("PAID");
+    }
+
+    @Test
+    void aConflictThatLeftTheOrderUnpaidIsStillReportedAsAConflict() {
+        pendingOrderWithReference("ref_1"); // still PENDING_PAYMENT
+        doThrow(new OptimisticLockingFailureException("version conflict")).when(tx).execute(any());
+
+        assertThatThrownBy(() -> service.confirmPayment(5L, 10L, "ref_1"))
+                .isInstanceOf(OptimisticLockingFailureException.class);
     }
 
     @Test

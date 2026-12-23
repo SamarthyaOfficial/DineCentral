@@ -102,6 +102,39 @@ class OrdersApiIntegrationTest extends AbstractIntegrationTest {
     }
 
     @Test
+    void simultaneousConfirmRequestsAllSucceedBecauseConfirmIsIdempotent() throws Exception {
+        String auth = register();
+        long itemId = firstMenuItem().get("id").asLong();
+        long orderId = json.readTree(createOrder(auth,
+                "{\"branchId\":1,\"items\":[{\"menuItemId\":" + itemId + ",\"quantity\":1}]}")
+                .andReturn().getResponse().getContentAsString()).get("id").asLong();
+        String url = json.readTree(mvc.perform(post("/api/orders/" + orderId + "/checkout").header("Authorization", auth))
+                .andReturn().getResponse().getContentAsString()).get("checkoutUrl").asText();
+        String body = "{\"reference\":\"" + url.substring(url.indexOf("session_id=") + 11) + "\"}";
+
+        // Fire 6 confirms at the same instant, like React StrictMode / a double click would.
+        var pool = java.util.concurrent.Executors.newFixedThreadPool(6);
+        var start = new java.util.concurrent.CountDownLatch(1);
+        java.util.List<java.util.concurrent.Future<Integer>> results = new java.util.ArrayList<>();
+        for (int n = 0; n < 6; n++) {
+            results.add(pool.submit(() -> {
+                start.await();
+                return mvc.perform(post("/api/orders/" + orderId + "/confirm-payment")
+                                .header("Authorization", auth).contentType(MediaType.APPLICATION_JSON).content(body))
+                        .andReturn().getResponse().getStatus();
+            }));
+        }
+        start.countDown();
+        for (var f : results) {
+            org.assertj.core.api.Assertions.assertThat(f.get()).isEqualTo(200); // never 409
+        }
+        pool.shutdown();
+
+        mvc.perform(get("/api/orders/" + orderId).header("Authorization", auth))
+                .andExpect(jsonPath("$.status", is("PAID")));
+    }
+
+    @Test
     void otherUsersCannotSeeOrPayForMyOrder() throws Exception {
         String alice = register();
         String mallory = register();

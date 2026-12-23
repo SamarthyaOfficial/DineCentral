@@ -20,8 +20,10 @@ import java.util.Map;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
 
 /**
  * All order business rules. Two principles run through this class:
@@ -39,17 +41,19 @@ public class OrderService {
     private final UserRepository users;
     private final PaymentGateway payments;
     private final Clock clock;
+    private final TransactionTemplate tx;
     private final String frontendUrl;
 
     public OrderService(OrderRepository orders, MenuItemRepository menuItems, BranchRepository branches,
                         UserRepository users, PaymentGateway payments, Clock clock,
-                        @Value("${app.frontend-url}") String frontendUrl) {
+                        TransactionTemplate tx, @Value("${app.frontend-url}") String frontendUrl) {
         this.orders = orders;
         this.menuItems = menuItems;
         this.branches = branches;
         this.users = users;
         this.payments = payments;
         this.clock = clock;
+        this.tx = tx;
         this.frontendUrl = frontendUrl.replaceAll("/+$", "");
     }
 
@@ -114,10 +118,28 @@ public class OrderService {
 
     /**
      * Called when the browser comes back from the payment page. We do NOT believe the browser:
-     * we ask the provider. Idempotent: confirming an already-paid order just returns it.
+     * we ask the provider. IDEMPOTENT: confirming an already-paid order just returns it, even
+     * if two confirm requests arrive at the same moment (double click, retry, React StrictMode).
+     *
+     * Not @Transactional itself: the transaction is opened by hand with TransactionTemplate so
+     * we can catch the optimistic-lock failure, which is only thrown at COMMIT time, i.e. after
+     * a method-level @Transactional would already have exited and could no longer catch it.
      */
-    @Transactional
     public OrderDto confirmPayment(Long userId, Long orderId, String reference) {
+        try {
+            return tx.execute(status -> doConfirmPayment(userId, orderId, reference));
+        } catch (OptimisticLockingFailureException concurrent) {
+            // Another request changed this order between our read and our write (@Version).
+            // If that request already paid it, our goal is met: report the current state.
+            OrderDto current = getMine(userId, orderId);
+            if (OrderStatus.valueOf(current.status()).isPaidOrBeyond()) {
+                return current;
+            }
+            throw concurrent; // something else changed it: let the client retry (HTTP 409)
+        }
+    }
+
+    private OrderDto doConfirmPayment(Long userId, Long orderId, String reference) {
         Order order = ownedOrder(userId, orderId);
         if (order.getStatus().isPaidOrBeyond()) {
             return OrderDto.from(order); // already confirmed (refresh, double click, retry)

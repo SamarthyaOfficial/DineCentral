@@ -129,6 +129,15 @@ Smaller choices worth remembering:
 - **Seed via migration** so every fresh clone has the same data with no manual step.
 - **Search = `LIKE '%q%'` on lower-cased name/description.** Fine for 36 rows; a real catalogue would use Postgres full-text search or a trigram index.
 
+## 4b. A bug I found by running it (good interview story)
+
+**Symptom:** after paying, the success page showed "The order was changed by another request."
+**Cause:** React StrictMode (dev) runs effects twice, so two `confirm-payment` requests raced. Both read the order as unpaid; the optimistic lock (`@Version`) correctly rejected the second write with a conflict, and the UI displayed that error although the first request had succeeded.
+**Lesson:** the lock did its job (no double payment), but the API contract was wrong: confirming should be **idempotent**, a duplicate must return the paid order, not an error. Real clients retry and double-click too, so this is not just a dev artifact.
+**Fix:** `confirmPayment` opens its transaction with `TransactionTemplate` so it can catch the conflict (it is thrown at *commit*, after a method-level `@Transactional` has already exited). On a conflict it re-reads the order and returns it if it is now paid; otherwise it still reports 409.
+**Proof:** an integration test fires 6 simultaneous confirms and asserts all return 200. I verified it fails (409) with the fix disabled.
+**Takeaway:** unit tests passed; only running the real flow in a browser exposed the race. Concurrency bugs need a concurrency test.
+
 ## 5. What I'd do differently / how this scales
 
 - Menu is read-heavy and rarely changes: cache it (HTTP caching headers, or Redis) and add pagination once it grows.
