@@ -30,6 +30,12 @@ services:
       POSTGRES_DB: ${POSTGRES_DB}
       POSTGRES_USER: ${POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      # Defaults after ':-' keep an older .env working; override them in .env.
+      JWT_SECRET: ${JWT_SECRET:-dev-only-secret-change-me-please-0123456789}
+      FRONTEND_URL: ${FRONTEND_URL:-http://localhost:5173}
+      PAYMENT_PROVIDER: ${PAYMENT_PROVIDER:-mock}
+      STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-}
+      APP_SEED_DEMO_USERS: ${APP_SEED_DEMO_USERS:-true}
     ports:
       - "${BACKEND_PORT:-8080}:8080"
 

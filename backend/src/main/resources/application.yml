@@ -21,6 +21,12 @@ app:
     # DEV-ONLY fallback so a fresh clone starts. Real deployments MUST set JWT_SECRET (32+ chars).
     secret: ${JWT_SECRET:dev-only-secret-change-me-please-0123456789}
     expiration-minutes: ${JWT_EXPIRATION_MINUTES:60}
+  # Where the browser app lives; used to build the payment success/cancel redirect URLs.
+  frontend-url: ${FRONTEND_URL:http://localhost:5173}
+  payments:
+    # "mock" (default, no account needed) or "stripe" (needs STRIPE_SECRET_KEY=sk_test_...)
+    provider: ${PAYMENT_PROVIDER:mock}
+    stripe-secret-key: ${STRIPE_SECRET_KEY:}
   seed-demo-users: ${APP_SEED_DEMO_USERS:true}
   demo-password: ${APP_DEMO_PASSWORD:Password123!}
 
