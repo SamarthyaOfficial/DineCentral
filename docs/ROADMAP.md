@@ -55,6 +55,6 @@ Attendance, employees, sales, and branch views (two branches already exist).
 ## Everything stays free
 Free pieces only: pgvector (free), the small embedding model (free, runs locally), Motion (free), free-licence photos. Nothing here needs a paid service. The only optional outside account is a free Stripe test key.
 
-## Open decisions (I'll ask you when we reach them)
-- **Photos:** where the 36 dish images come from (see below).
-- **STAFF vs KITCHEN:** I'm proposing four roles. If you'd rather have just three (cooks and counter staff both as "STAFF"), that is simpler; tell me.
+## Decisions made
+- **Photos:** placeholder art first. Thumbnails and the big dish view get built now; real photos are swapped in later by replacing files (stored in the project, resized, not hot-linked).
+- **Roles:** four roles. CUSTOMER, KITCHEN (cooks, kitchen screen only), STAFF (counter / front-of-house), MANAGER.
