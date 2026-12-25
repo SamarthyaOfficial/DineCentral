@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { authorLabel, countUnread, isFromOtherSide } from '../lib/chatLogic'
+import { loadSession } from '../lib/authStore'
+import { authorLabel, countUnread } from '../lib/chatLogic'
 import { useOrderChat } from '../lib/useOrderChat'
 import { formatDateTime } from '../lib/format'
 
@@ -34,6 +35,8 @@ export default function OrderChat({
   const [seenUpTo, setSeenUpTo] = useState(0)
   const { state, connected, send } = useOrderChat(open || connectWhenClosed ? orderId : null)
   const listRef = useRef<HTMLUListElement>(null)
+  const me = loadSession()?.user.id ?? 0
+  const online = state.presence && (viewer === 'customer' ? state.presence.restaurantOnline : state.presence.customerOnline)
 
   const lastId = state.messages.length ? state.messages[state.messages.length - 1].id : 0
   useEffect(() => {
@@ -41,7 +44,7 @@ export default function OrderChat({
     if (open && list) list.scrollTop = list.scrollHeight
   }, [open, lastId])
 
-  const unread = open ? 0 : countUnread(state.messages, viewer, seenUpTo)
+  const unread = open ? 0 : countUnread(state.messages, me, seenUpTo)
   const tooLong = draft.length > MAX
   const canType = state.canSend && connected
 
@@ -68,6 +71,12 @@ export default function OrderChat({
       >
         <span>
           💬 {viewer === 'customer' ? 'Message the kitchen' : 'Chat with customer'}
+          {state.presence && (
+            <span id={`chat-presence-${orderId}`} className="ml-2 text-xs font-normal text-gray-600">
+              <span aria-hidden="true" className={`mr-1 inline-block h-2 w-2 rounded-full ${online ? 'bg-green-500' : 'bg-gray-300'}`} />
+              {viewer === 'customer' ? 'Kitchen' : 'Customer'} {online ? 'online' : 'offline'}
+            </span>
+          )}
           {unread > 0 && (
             <span id={`chat-unread-${orderId}`} className="ml-2 rounded-full bg-orange-600 px-2 py-0.5 text-xs text-white">
               {unread} new<span className="sr-only"> messages</span>
@@ -91,12 +100,12 @@ export default function OrderChat({
               </li>
             )}
             {state.messages.map((m) => {
-              const theirs = isFromOtherSide(m, viewer)
+              const theirs = m.senderId !== me
               return (
                 <li key={m.id} className={`flex ${theirs ? 'justify-start' : 'justify-end'}`}>
-                  <div className={`max-w-[85%] rounded-lg px-3 py-2 text-sm ${theirs ? 'bg-gray-100 text-gray-900' : 'bg-orange-600 text-white'}`}>
+                  <div className={`max-w-[85%] rounded-lg px-3 py-2 text-sm ${theirs ? 'border border-gray-300 bg-gray-100 text-gray-800' : 'bg-orange-600 text-white'}`}>
                     <p className="text-xs font-semibold opacity-80">
-                      {authorLabel(m, viewer)} · {formatDateTime(m.createdAt)}
+                      {authorLabel(m, me)} · {formatDateTime(m.createdAt)}
                     </p>
                     <p className="whitespace-pre-wrap break-words">{m.body}</p>
                   </div>

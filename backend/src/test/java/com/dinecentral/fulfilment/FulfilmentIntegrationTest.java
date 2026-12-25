@@ -85,13 +85,31 @@ class FulfilmentIntegrationTest extends AbstractIntegrationTest {
     }
 
     @Test
+    void theCustomerOrTheKitchenCanCloseAReadyOrder() throws Exception {
+        String customer = newCustomer(), stranger = newCustomer(), kitchen = login("kitchen@dinecentral.local");
+        long first = paidOrder(customer, 1), second = paidOrder(customer, 1);
+
+        mvc.perform(post("/api/orders/" + first + "/collected").header("Authorization", customer)).andExpect(status().isUnprocessableEntity());
+        for (long id : new long[]{first, second}) {
+            move(kitchen, "/api/kitchen/orders/" + id + "/status", "{\"status\":\"PREPARING\"}", 200);
+            move(kitchen, "/api/kitchen/orders/" + id + "/status", "{\"status\":\"READY\"}", 200);
+        }
+        mvc.perform(post("/api/orders/" + first + "/collected").header("Authorization", stranger)).andExpect(status().isNotFound());
+        mvc.perform(post("/api/orders/" + first + "/collected").header("Authorization", customer)).andExpect(jsonPath("$.status", is("COMPLETED")));
+        mvc.perform(post("/api/orders/" + first + "/collected").header("Authorization", customer)).andExpect(status().isOk());
+        move(kitchen, "/api/kitchen/orders/" + second + "/status", "{\"status\":\"COMPLETED\"}", 200);
+        mvc.perform(get("/api/kitchen/orders").header("Authorization", kitchen))
+                .andExpect(jsonPath("$[?(@.id == " + first + " || @.id == " + second + ")]").isEmpty());
+    }
+
+    @Test
     void rolesAreEnforced() throws Exception {
         String customer = newCustomer(), kitchen = login("kitchen@dinecentral.local"), counter = login("staff@dinecentral.local");
         long id = paidOrder(customer, 1);
 
         move(counter, "/api/kitchen/orders/" + id + "/status", "{\"status\":\"PREPARING\"}", 403);   // counter staff are not in the kitchen
         move(customer, "/api/kitchen/orders/" + id + "/status", "{\"status\":\"PREPARING\"}", 403);  // customers only watch
-        move(kitchen, "/api/kitchen/orders/" + id + "/status", "{\"status\":\"COMPLETED\"}", 403);    // cooks do not hand over
+        move(kitchen, "/api/kitchen/orders/" + id + "/status", "{\"status\":\"COMPLETED\"}", 422);    // cooks may hand over, but not before it is READY
         move(kitchen, "/api/kitchen/orders/" + id + "/status", "{\"status\":\"PAID\"}", 403);         // nobody forces payment states
         mvc.perform(post("/api/counter/orders/" + id + "/complete").header("Authorization", kitchen)).andExpect(status().isForbidden());
     }

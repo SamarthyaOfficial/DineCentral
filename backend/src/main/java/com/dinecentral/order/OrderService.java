@@ -161,6 +161,21 @@ public class OrderService {
         return OrderDto.from(order);
     }
 
+    /** The customer says "I have my food": their own READY order becomes COMPLETED. Repeating it is harmless. */
+    @Transactional
+    public OrderDto markCollected(Long userId, Long orderId) {
+        Order order = ownedOrder(userId, orderId);
+        if (order.getStatus() == OrderStatus.COMPLETED) {
+            return OrderDto.from(order);
+        }
+        if (order.getStatus() != OrderStatus.READY) {
+            throw new BusinessRuleException("Your order is not ready for pick-up yet");
+        }
+        order.moveTo(OrderStatus.COMPLETED);
+        events.publishEvent(new OrderChangedEvent(order.getId(), order.getBranch().getId(), userId, OrderStatus.COMPLETED));
+        return OrderDto.from(order);
+    }
+
     @Transactional(readOnly = true)
     public List<OrderDto> listMine(Long userId) {
         return orders.findAllByUserId(userId).stream().map(OrderDto::from).toList();

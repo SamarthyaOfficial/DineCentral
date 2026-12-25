@@ -38,6 +38,7 @@ import org.springframework.web.socket.handler.TextWebSocketHandler;
  *   browser -> {"type":"message","body":"Please make it less spicy"}
  *   server  -> {"type":"message","message":{...}}      to EVERYONE in that order's chat, sender included
  *   server  -> {"type":"status","canSend":false}       when the order is handed over: the chat closes
+ *   server  -> {"type":"presence","customerOnline":true,"restaurantOnline":false}   who is reachable right now
  *   browser -> {"type":"ping"}   server -> {"type":"pong"}   keeps idle connections alive
  *   server  -> {"type":"error","message":"..."}         something was refused (the connection stays open)
  *
@@ -69,6 +70,8 @@ public class ChatWebSocketHandler extends TextWebSocketHandler {
         volatile long lastSeen = System.currentTimeMillis();
         volatile AuthUser user;
         volatile Long orderId;
+        volatile Long ownerId; // the customer of that order
+        volatile Long branchId;
 
         Conn(ConcurrentWebSocketSessionDecorator session) {
             this.session = session;
@@ -86,6 +89,9 @@ public class ChatWebSocketHandler extends TextWebSocketHandler {
 
     private final Map<String, Conn> connections = new ConcurrentHashMap<>();
     private final Map<Long, Set<Conn>> rooms = new ConcurrentHashMap<>();
+
+    /** The last presence sent to each order's chat, so we only speak up when it changes. */
+    private final Map<Long, String> lastPresence = new ConcurrentHashMap<>();
 
     public ChatWebSocketHandler(ChatService chat, JwtService jwt, ObjectMapper json, OrderEventBroadcaster broadcaster) {
         this.chat = chat;
@@ -150,12 +156,48 @@ public class ChatWebSocketHandler extends TextWebSocketHandler {
             return;
         }
         conn.user = me;
+        conn.ownerId = access.ownerId();
+        conn.branchId = access.branchId();
         conn.orderId = orderId;
         rooms.computeIfAbsent(orderId, id -> ConcurrentHashMap.newKeySet()).add(conn);
 
         ObjectNode joined = json.createObjectNode().put("type", "joined").put("orderId", orderId).put("canSend", access.canSend());
         joined.set("messages", json.valueToTree(access.history()));
         send(conn, joined);
+        send(conn, presence(orderId, conn)); // the newcomer always learns who is there
+        announcePresence(orderId);           // the others only if something changed
+    }
+
+    /**
+     * "Online" means reachable right now. The customer: their chat or their live order page is open.
+     * The restaurant: a staff member has this chat open, or any kitchen/counter screen of the branch is on.
+     */
+    private ObjectNode presence(Long orderId, Conn any) {
+        Set<Conn> room = rooms.getOrDefault(orderId, Set.of());
+        boolean customer = room.stream().anyMatch(c -> c.user.id().equals(c.ownerId))
+                || broadcaster.hasSubscribers(OrderEventBroadcaster.orderTopic(orderId));
+        boolean restaurant = room.stream().anyMatch(c -> !c.user.id().equals(c.ownerId))
+                || broadcaster.hasSubscribers(OrderEventBroadcaster.branchTopic(any.branchId));
+        return json.createObjectNode().put("type", "presence").put("customerOnline", customer).put("restaurantOnline", restaurant);
+    }
+
+    private void announcePresence(Long orderId) {
+        Set<Conn> room = rooms.get(orderId);
+        Conn any = room == null ? null : room.stream().findFirst().orElse(null);
+        if (any == null) {
+            lastPresence.remove(orderId);
+            return;
+        }
+        ObjectNode frame = presence(orderId, any);
+        if (!frame.toString().equals(lastPresence.put(orderId, frame.toString()))) {
+            sendToRoom(orderId, frame);
+        }
+    }
+
+    /** Live screens come and go without telling the chat, so look again every few seconds. */
+    @Scheduled(fixedRate = 3_000)
+    public void refreshPresence() {
+        rooms.keySet().forEach(this::announcePresence);
     }
 
     private void post(Conn conn, JsonNode node) {
@@ -268,6 +310,7 @@ public class ChatWebSocketHandler extends TextWebSocketHandler {
                     rooms.remove(orderId, room);
                 }
             }
+            announcePresence(orderId);
         }
         try {
             conn.session.close();

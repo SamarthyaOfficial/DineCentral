@@ -109,7 +109,7 @@ export const fetchMe = () => request<User>('GET', '/api/auth/me')
 const branchQuery = (branchId?: number) => (branchId ? `?branchId=${branchId}` : '')
 export const fetchKitchenOrders = (branchId?: number) =>
   request<KitchenOrder[]>('GET', `/api/kitchen/orders${branchQuery(branchId)}`)
-export const moveKitchenOrder = (orderId: number, status: 'PREPARING' | 'READY') =>
+export const moveKitchenOrder = (orderId: number, status: 'PREPARING' | 'READY' | 'COMPLETED') =>
   request<KitchenOrder>('POST', `/api/kitchen/orders/${orderId}/status`, { status })
 export const fetchCounterOrders = (branchId?: number) =>
   request<KitchenOrder[]>('GET', `/api/counter/orders${branchQuery(branchId)}`)
@@ -162,6 +162,9 @@ export const confirmPayment = (orderId: number, reference: string) =>
   request<Order>('POST', `/api/orders/${orderId}/confirm-payment`, { reference })
 export const fetchOrders = () => request<Order[]>('GET', '/api/orders')
 export const fetchOrder = (id: number) => request<Order>('GET', `/api/orders/${id}`)
+
+/** The customer confirms they picked up their own ready order. */
+export const markOrderCollected = (orderId: number) => request<Order>('POST', `/api/orders/${orderId}/collected`)
 
 // ---- food assistant (needs a login) ----
 export const fetchAssistantConditions = () => request<AssistantCondition[]>('GET', '/api/assistant/conditions')

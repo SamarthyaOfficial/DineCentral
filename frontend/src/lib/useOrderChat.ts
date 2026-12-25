@@ -55,7 +55,7 @@ export function useOrderChat(orderId: number | null): {
       socket.onclose = () => {
         clearInterval(pingTimer)
         setConnected(false)
-        setState((s) => ({ ...s, joined: false }))
+        setState((s) => ({ ...s, joined: false, presence: null }))
         if (stopped || refused) return
         reconnectTimer = setTimeout(connect, reconnectDelay(attempt++))
       }

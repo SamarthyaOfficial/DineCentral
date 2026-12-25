@@ -16,7 +16,7 @@ export default defineConfig(({ mode }) => {
     // Only VITE_-prefixed variables from the root .env are exposed to browser code.
     envDir: '..',
     // Vitest: unit tests run in a simulated browser (jsdom), no real browser needed.
-    test: { environment: 'jsdom' },
+    test: { environment: 'jsdom', setupFiles: './src/test-setup.ts' },
     server: {
       port: 5173,
       // DEV PROXY: the browser talks to http://localhost:5173/api/... and Vite forwards it

@@ -58,7 +58,7 @@ public class ChatService {
     }
 
     /** What a person is allowed to do in an order's chat. */
-    public record Access(boolean canSend, List<ChatMessageDto> history) {
+    public record Access(boolean canSend, List<ChatMessageDto> history, Long ownerId, Long branchId) {
     }
 
     /** Checks the person may enter this order's chat and returns the conversation so far. */
@@ -66,7 +66,7 @@ public class ChatService {
     public Access open(AuthUser me, Long orderId) {
         Order order = authorize(me, orderId);
         List<ChatMessageDto> history = messages.findByOrderIdOrderByIdAsc(orderId).stream().map(ChatMessageDto::from).toList();
-        return new Access(OPEN.contains(order.getStatus()), history);
+        return new Access(OPEN.contains(order.getStatus()), history, order.getUser().getId(), order.getBranch().getId());
     }
 
     @Transactional

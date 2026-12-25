@@ -9,10 +9,10 @@ import java.util.Set;
  * Who may move an order to which stage. This is separate from the order's own state machine
  * (OrderStatus): that says which jumps are POSSIBLE; this says which ROLE is ALLOWED to make them.
  *
- *   KITCHEN  : PAID -> PREPARING -> READY   (cooks)
+ *   KITCHEN  : PAID -> PREPARING -> READY -> COMPLETED   (cooks; small kitchens hand over themselves)
  *   STAFF    : READY -> COMPLETED           (counter hands the food over)
  *   MANAGER  : any of those stages
- *   CUSTOMER : none (customers only watch)
+ *   CUSTOMER : none here (they may only confirm they collected their OWN ready order, see OrderService)
  */
 public final class FulfilmentRules {
 
@@ -21,7 +21,7 @@ public final class FulfilmentRules {
 
     public static Set<OrderStatus> allowedTargets(Role role) {
         return switch (role) {
-            case KITCHEN -> EnumSet.of(OrderStatus.PREPARING, OrderStatus.READY);
+            case KITCHEN -> EnumSet.of(OrderStatus.PREPARING, OrderStatus.READY, OrderStatus.COMPLETED);
             case STAFF -> EnumSet.of(OrderStatus.COMPLETED);
             case MANAGER -> EnumSet.of(OrderStatus.PREPARING, OrderStatus.READY, OrderStatus.COMPLETED);
             case CUSTOMER -> EnumSet.noneOf(OrderStatus.class);

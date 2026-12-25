@@ -9,10 +9,10 @@ import { useLiveData } from '../../lib/useLiveData'
 import { useManagerBranch } from '../../lib/useManagerBranch'
 import { minutesAgo, useNow } from '../../lib/useNow'
 
-const COLUMNS: { status: OrderStatus; title: string; next?: { to: 'PREPARING' | 'READY'; label: string } }[] = [
+const COLUMNS: { status: OrderStatus; title: string; next?: { to: 'PREPARING' | 'READY' | 'COMPLETED'; label: string } }[] = [
   { status: 'PAID', title: 'New', next: { to: 'PREPARING', label: 'Start preparing' } },
   { status: 'PREPARING', title: 'Preparing', next: { to: 'READY', label: 'Mark ready' } },
-  { status: 'READY', title: 'Ready for pick-up' },
+  { status: 'READY', title: 'Ready for pick-up', next: { to: 'COMPLETED', label: 'Collected by customer' } },
 ]
 
 /**
@@ -43,7 +43,7 @@ export default function KitchenPage() {
     },
   )
 
-  async function move(order: KitchenOrder, to: 'PREPARING' | 'READY') {
+  async function move(order: KitchenOrder, to: 'PREPARING' | 'READY' | 'COMPLETED') {
     setBusy(order.id)
     setActionError(null)
     try {

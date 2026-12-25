@@ -49,6 +49,11 @@ public class OrderController {
         return orderService.startCheckout(user.id(), id);
     }
 
+    @PostMapping("/{id}/collected")
+    public OrderDto collected(@AuthenticationPrincipal AuthUser user, @PathVariable Long id) {
+        return orderService.markCollected(user.id(), id);
+    }
+
     @PostMapping("/{id}/confirm-payment")
     public OrderDto confirm(@AuthenticationPrincipal AuthUser user, @PathVariable Long id,
                             @Valid @RequestBody ConfirmPaymentRequest request) {

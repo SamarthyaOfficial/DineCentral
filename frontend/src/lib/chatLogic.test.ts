@@ -3,7 +3,7 @@ import { applyFrame, authorLabel, countUnread, initialChatState, parseFrame, rec
 import type { ChatMessage } from './types'
 
 const msg = (id: number, senderRole: ChatMessage['senderRole'], body = 'hi', senderName = 'Hana'): ChatMessage => ({
-  id, orderId: 7, senderRole, senderName, body, createdAt: '2026-12-25T10:00:00Z',
+  id, orderId: 7, senderId: senderRole === 'CUSTOMER' ? 1 : senderRole === 'KITCHEN' ? 2 : 3, senderRole, senderName, body, createdAt: '2026-12-25T10:00:00Z',
 })
 
 describe('chat state', () => {
@@ -43,19 +43,24 @@ describe('chat state', () => {
 describe('who said it, and what is unread', () => {
   const thread = [msg(1, 'CUSTOMER'), msg(2, 'KITCHEN', 'ok'), msg(3, 'CUSTOMER', 'thanks'), msg(4, 'MANAGER', 'hello')]
 
-  it('counts only messages from the other side that are newer than the last one seen', () => {
-    expect(countUnread(thread, 'customer', 0)).toBe(2) // kitchen + manager
-    expect(countUnread(thread, 'staff', 0)).toBe(2) // the two customer messages
-    expect(countUnread(thread, 'customer', 4)).toBe(0)
-    expect(countUnread(thread, 'staff', 2)).toBe(1)
+  it('counts only messages written by others that are newer than the last one seen', () => {
+    expect(countUnread(thread, 1, 0)).toBe(2) // kitchen + manager
+    expect(countUnread(thread, 2, 0)).toBe(3) // two from the customer, one from the manager
+    expect(countUnread(thread, 1, 4)).toBe(0)
   })
 
-  it('labels authors from the viewer\'s side', () => {
-    expect(authorLabel(thread[0], 'customer')).toBe('You')
-    expect(authorLabel(thread[1], 'customer')).toBe('Kitchen')
-    expect(authorLabel(thread[3], 'customer')).toBe('Manager')
-    expect(authorLabel(thread[0], 'staff')).toBe('Hana')
-    expect(authorLabel(thread[1], 'staff')).toBe('You')
+  it('calls only your own messages "You", whatever your role', () => {
+    expect(authorLabel(thread[0], 1)).toBe('You')
+    expect(authorLabel(thread[1], 1)).toBe('Kitchen')
+    expect(authorLabel(thread[3], 1)).toBe('Manager')
+    expect(authorLabel(thread[0], 2)).toBe('Hana')
+    expect(authorLabel(thread[1], 2)).toBe('You')
+    expect(authorLabel(thread[1], 3)).toBe('Kitchen') // a colleague's message is not "You"
+  })
+
+  it('records who is online', () => {
+    const s = applyFrame(initialChatState, { type: 'presence', customerOnline: true, restaurantOnline: false })
+    expect(s.presence).toEqual({ customerOnline: true, restaurantOnline: false })
   })
 })
 

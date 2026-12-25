@@ -1,11 +1,11 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import LiveBadge from '../components/LiveBadge'
 import OrderChat from '../components/OrderChat'
 import OrderProgress from '../components/OrderProgress'
 import OrderStatusBadge from '../components/OrderStatusBadge'
 import StatusMessage from '../components/StatusMessage'
-import { fetchOrder } from '../lib/api'
+import { fetchOrder, markOrderCollected } from '../lib/api'
 import { formatDateTime } from '../lib/format'
 import { formatPrice } from '../lib/money'
 import { track } from '../lib/track'
@@ -19,7 +19,7 @@ export default function OrderDetailPage() {
   const tracked = useRef(false)
 
   // Follow the live stream only while the order is still in progress.
-  const { data: order, error, connected } = useLiveData<Order>(
+  const { data: order, error, connected, refresh } = useLiveData<Order>(
     () => fetchOrder(orderId),
     `order:${orderId}`,
     (o) => (o && (o.status === 'COMPLETED' || o.status === 'CANCELLED') ? null : `/api/orders/${orderId}/stream`),
@@ -31,6 +31,22 @@ export default function OrderDetailPage() {
       track('order_tracking_viewed', { order_id: order.id })
     }
   }, [order])
+
+  const [collecting, setCollecting] = useState(false)
+  const [collectError, setCollectError] = useState<string | null>(null)
+
+  async function collect() {
+    setCollecting(true)
+    setCollectError(null)
+    try {
+      await markOrderCollected(orderId)
+      refresh()
+    } catch (e) {
+      setCollectError(e instanceof Error ? e.message : 'Could not update the order')
+    } finally {
+      setCollecting(false)
+    }
+  }
 
   const finished = order?.status === 'COMPLETED' || order?.status === 'CANCELLED'
 
@@ -52,6 +68,13 @@ export default function OrderDetailPage() {
             {order.paidAt && ` · paid ${formatDateTime(order.paidAt)}`}
           </p>
           <OrderProgress status={order.status} />
+          {order.status === 'READY' && (
+            <button type="button" id="order-collected" data-track="order-collected" disabled={collecting} onClick={() => void collect()}
+              className="btn-3d mt-3 w-full rounded-lg bg-orange-600 py-2 font-medium text-white hover:bg-orange-700 disabled:opacity-60">
+              I have collected my order
+            </button>
+          )}
+          {collectError && <p role="alert" className="mt-2 rounded-lg bg-red-50 p-3 text-sm text-red-700">{collectError}</p>}
           <ul className="mt-4 divide-y divide-gray-200 rounded-lg border border-gray-200">
             {order.items.map((l) => (
               <li key={`${l.menuItemId}`} className="flex justify-between p-3 text-sm">

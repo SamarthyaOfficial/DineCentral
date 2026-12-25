@@ -47,7 +47,7 @@ Created automatically on startup (disable with `APP_SEED_DEMO_USERS=false`). Pas
 | `staff@dinecentral.local` | STAFF (Downtown branch) |
 | `manager@dinecentral.local` | MANAGER |
 
-Pick the matching door on the start page: Customer, Restaurant team (kitchen, staff) or Manager. A wrong door is refused. You can also click **Sign up** at the customer door to create your own customer account.
+Each browser tab keeps its own login, so you can have a customer and the kitchen open side by side (a new tab starts from the last login). Pick the matching door on the start page: Customer, Restaurant team (kitchen, staff) or Manager. A wrong door is refused. You can also click **Sign up** at the customer door to create your own customer account.
 
 ## Food assistant: built-in rules, optional AI
 
@@ -94,6 +94,7 @@ Public: menu and branches. Everything else requires `Authorization: Bearer <toke
 | `GET/POST /api/manager/shifts`, `DELETE /api/manager/shifts/{id}`, `GET /api/manager/attendance` | Plan shifts and read the daily attendance report (managers) |
 | `GET /api/manager/dashboard?days=7&branchId=` | Sales, top dishes, branch comparison, live counts (managers) |
 | `WS /ws/chat` | Order chat (WebSocket). First message `{"type":"join","orderId":..,"token":..}`; customer, branch staff and managers only |
+| `POST /api/orders/{id}/collected` | The customer confirms they picked up their own ready order (kitchen staff can also mark it from their board) |
 | `GET /api/chat/orders/{id}/messages` | The same conversation over plain HTTP (same access rules) |
 | `GET /api/assistant/conditions`, `POST /api/assistant/chat` | Food assistant: conditions list, and ask for dishes that suit conditions (login required, 20 questions per 10 minutes) |
 

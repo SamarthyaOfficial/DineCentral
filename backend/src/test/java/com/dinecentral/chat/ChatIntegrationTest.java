@@ -49,6 +49,7 @@ class ChatIntegrationTest extends AbstractIntegrationTest {
     /** A tiny test browser: connects, records every frame it receives. */
     private class Client extends TextWebSocketHandler {
         final BlockingQueue<JsonNode> frames = new LinkedBlockingQueue<>();
+        final BlockingQueue<JsonNode> presence = new LinkedBlockingQueue<>(); // kept apart: it can arrive at any time
         volatile WebSocketSession session;
         volatile CloseStatus closed;
 
@@ -61,7 +62,8 @@ class ChatIntegrationTest extends AbstractIntegrationTest {
 
         @Override
         protected void handleTextMessage(WebSocketSession s, TextMessage m) throws Exception {
-            frames.add(json.readTree(m.getPayload()));
+            JsonNode frame = json.readTree(m.getPayload());
+            (frame.path("type").asText().equals("presence") ? presence : frames).add(frame);
         }
 
         @Override
@@ -85,6 +87,16 @@ class ChatIntegrationTest extends AbstractIntegrationTest {
             JsonNode f = frames.poll(5, TimeUnit.SECONDS);
             assertThat(f).as("a frame within 5 s").isNotNull();
             return f;
+        }
+
+        /** Waits until a presence frame reports this value (earlier, older frames are skipped). */
+        void awaitPresence(String who, boolean online) throws Exception {
+            for (JsonNode f = presence.poll(8, TimeUnit.SECONDS); f != null; f = presence.poll(8, TimeUnit.SECONDS)) {
+                if (f.get(who).asBoolean() == online) {
+                    return;
+                }
+            }
+            throw new AssertionError(who + " never became " + online);
         }
 
         void awaitClosed() throws Exception {
@@ -166,6 +178,26 @@ class ChatIntegrationTest extends AbstractIntegrationTest {
         again.join(customer, id);
         assertThat(again.next().get("messages")).hasSize(2);
         mvc.perform(get("/api/chat/orders/" + id + "/messages").header("Authorization", customer)).andExpect(status().isOk());
+    }
+
+    @Test
+    void eachSideSeesWhetherTheOtherIsOnline() throws Exception {
+        String customer = newCustomer(), kitchen = login("kitchen@dinecentral.local");
+        long id = paidOrder(customer, 1);
+
+        Client hana = new Client();
+        hana.join(customer, id);
+        assertThat(hana.next().get("type").asText()).isEqualTo("joined");
+        hana.awaitPresence("restaurantOnline", false);
+
+        Client cook = new Client();
+        cook.join(kitchen, id);
+        cook.next();
+        cook.awaitPresence("customerOnline", true);
+        hana.awaitPresence("restaurantOnline", true);
+
+        cook.session.close();
+        hana.awaitPresence("restaurantOnline", false);
     }
 
     @Test

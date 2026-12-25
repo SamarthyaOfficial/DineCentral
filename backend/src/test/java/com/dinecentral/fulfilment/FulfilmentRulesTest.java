@@ -10,10 +10,10 @@ import org.junit.jupiter.api.Test;
 class FulfilmentRulesTest {
 
     @Test
-    void cooksPrepareAndMarkReadyButNeverHandOver() {
+    void cooksPrepareMarkReadyAndMayConfirmCollection() {
         assertThat(FulfilmentRules.mayMove(Role.KITCHEN, OrderStatus.PREPARING)).isTrue();
         assertThat(FulfilmentRules.mayMove(Role.KITCHEN, OrderStatus.READY)).isTrue();
-        assertThat(FulfilmentRules.mayMove(Role.KITCHEN, OrderStatus.COMPLETED)).isFalse();
+        assertThat(FulfilmentRules.mayMove(Role.KITCHEN, OrderStatus.COMPLETED)).isTrue();
     }
 
     @Test

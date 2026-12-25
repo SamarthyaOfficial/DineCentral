@@ -34,14 +34,14 @@ class FakeSocket {
 }
 
 const message = (id: number, senderRole: string, body: string) => ({
-  id, orderId: 7, senderRole, senderName: 'Hana', body, createdAt: '2026-12-25T10:00:00Z',
+  id, orderId: 7, senderId: senderRole === 'CUSTOMER' ? 1 : 2, senderRole, senderName: 'Hana', body, createdAt: '2026-12-25T10:00:00Z',
 })
 
 describe('OrderChat', () => {
   beforeEach(() => {
     FakeSocket.instances = []
     vi.stubGlobal('WebSocket', FakeSocket)
-    localStorage.setItem('dinecentral.session', JSON.stringify({ token: 'tok-123', user: { id: 1, role: 'CUSTOMER' } }))
+    localStorage.setItem('dinecentral.auth', JSON.stringify({ token: 'tok-123', user: { id: 1, role: 'CUSTOMER' } }))
   })
   afterEach(() => {
     cleanup()
@@ -84,6 +84,18 @@ describe('OrderChat', () => {
     expect(screen.getByText(/1 new/)).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: /Message the kitchen/ }))
     expect(screen.queryByText(/1 new/)).toBeNull()
+  })
+
+  it('puts my messages and theirs on different sides and shows who is online', () => {
+    render(<OrderChat orderId={7} viewer="customer" defaultOpen />)
+    act(() => socket().open())
+    act(() => socket().serverSays({ type: 'joined', orderId: 7, canSend: true, messages: [message(1, 'CUSTOMER', 'mine'), message(2, 'KITCHEN', 'theirs')] }))
+    expect(screen.getByText('mine').closest('li')?.className).toContain('justify-end')
+    expect(screen.getByText('theirs').closest('li')?.className).toContain('justify-start')
+    act(() => socket().serverSays({ type: 'presence', customerOnline: true, restaurantOnline: true }))
+    expect(screen.getByText(/Kitchen online/)).toBeTruthy()
+    act(() => socket().serverSays({ type: 'presence', customerOnline: true, restaurantOnline: false }))
+    expect(screen.getByText(/Kitchen offline/)).toBeTruthy()
   })
 
   it('becomes read-only when the order is handed over', () => {

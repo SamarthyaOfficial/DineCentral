@@ -63,12 +63,10 @@ describe('<KitchenPage />', () => {
     await waitFor(() => expect(screen.getByRole('alert').textContent).toContain('Cannot change order status'))
   })
 
-  it('does not offer buttons on the "Ready" column (the counter hands those over)', async () => {
+  it('lets the cook clear a ready order once the customer has collected it', async () => {
     renderKitchen()
     await waitFor(() => screen.getByText('Order #13'))
-    // The only button is the chat toggle: there is no "advance" action in this column.
-    const buttons = Array.from(document.querySelectorAll('#col-ready button'))
-    expect(buttons.every((b) => b.id.startsWith('chat-toggle-'))).toBe(true)
-    expect(document.querySelector('#col-ready [data-track="kitchen-advance"]')).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Collected by customer' }))
+    await waitFor(() => expect(api.moveKitchenOrder).toHaveBeenCalledWith(13, 'COMPLETED'))
   })
 })

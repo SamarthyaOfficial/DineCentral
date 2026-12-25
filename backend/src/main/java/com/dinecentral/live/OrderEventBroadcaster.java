@@ -97,6 +97,12 @@ public class OrderEventBroadcaster {
         topics.values().removeIf(Set::isEmpty);
     }
 
+    /** Is any screen currently following this topic? Used to show "online" in the order chat. */
+    public boolean hasSubscribers(String topic) {
+        Set<Subscriber> set = topics.get(topic);
+        return set != null && !set.isEmpty();
+    }
+
     public int subscriberCount() {
         return topics.values().stream().mapToInt(Set::size).sum();
     }

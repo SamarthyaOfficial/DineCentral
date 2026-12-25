@@ -177,6 +177,7 @@ export interface CreateOrderPayload {
 export interface ChatMessage {
   id: number
   orderId: number
+  senderId: number
   senderRole: Role
   senderName: string
   body: string
