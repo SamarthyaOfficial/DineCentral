@@ -6,6 +6,7 @@ import type {
   Category,
   CheckoutResponse,
   CreateOrderPayload,
+  KitchenOrder,
   MenuItem,
   MoodResult,
   Order,
@@ -94,6 +95,17 @@ export const login = (email: string, password: string) =>
   request<AuthResponse>('POST', '/api/auth/login', { email, password })
 
 export const fetchMe = () => request<User>('GET', '/api/auth/me')
+
+// ---- kitchen and counter (role-locked; managers must pass a branchId) ----
+const branchQuery = (branchId?: number) => (branchId ? `?branchId=${branchId}` : '')
+export const fetchKitchenOrders = (branchId?: number) =>
+  request<KitchenOrder[]>('GET', `/api/kitchen/orders${branchQuery(branchId)}`)
+export const moveKitchenOrder = (orderId: number, status: 'PREPARING' | 'READY') =>
+  request<KitchenOrder>('POST', `/api/kitchen/orders/${orderId}/status`, { status })
+export const fetchCounterOrders = (branchId?: number) =>
+  request<KitchenOrder[]>('GET', `/api/counter/orders${branchQuery(branchId)}`)
+export const completeCounterOrder = (orderId: number) =>
+  request<KitchenOrder>('POST', `/api/counter/orders/${orderId}/complete`)
 
 // ---- role-locked areas (the SERVER decides who may call these) ----
 export const fetchOverview = (area: 'kitchen' | 'counter' | 'manager') =>

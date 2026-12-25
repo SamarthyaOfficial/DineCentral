@@ -80,6 +80,15 @@ export interface AreaOverview {
   branchId: number | null
 }
 
+// What the kitchen and counter screens receive: no prices, no customer details.
+export interface KitchenOrder {
+  id: number
+  status: OrderStatus
+  paidAt: string | null
+  branchId: number
+  items: { name: string; quantity: number }[]
+}
+
 export interface CheckoutResponse {
   checkoutUrl: string
   provider: 'stripe' | 'mock'
