@@ -7,6 +7,7 @@ import type {
   AttendanceReport,
   CheckoutResponse,
   ClockStatus,
+  DashboardData,
   Employee,
   CreateOrderPayload,
   KitchenOrder,
@@ -142,6 +143,9 @@ export const createShift = (s: { userId: number; startsAt: string; endsAt: strin
 export const deleteShift = (id: number) => request<void>('DELETE', `/api/manager/shifts/${id}`)
 export const fetchAttendance = (branchId: number, date: string) =>
   request<AttendanceReport>('GET', `/api/manager/attendance?branchId=${branchId}&date=${date}`)
+
+export const fetchDashboard = (days: number, branchId?: number) =>
+  request<DashboardData>('GET', `/api/manager/dashboard?days=${days}${branchId ? `&branchId=${branchId}` : ''}`)
 
 // ---- role-locked areas (the SERVER decides who may call these) ----
 export const fetchOverview = (area: 'kitchen' | 'counter' | 'manager') =>

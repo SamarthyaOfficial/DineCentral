@@ -31,7 +31,8 @@ import EmployeesPage from './pages/workspace/EmployeesPage'
 import KitchenPage from './pages/workspace/KitchenPage'
 import MyTimePage from './pages/workspace/MyTimePage'
 import SchedulePage from './pages/workspace/SchedulePage'
-import WorkspaceHome from './pages/workspace/WorkspaceHome'
+import CamerasPage from './pages/workspace/CamerasPage'
+import DashboardPage from './pages/workspace/DashboardPage'
 
 export default function App() {
   return (
@@ -70,7 +71,8 @@ export default function App() {
           </Route>
           <Route element={<RoleRoute allowed={['MANAGER']} />}>
             <Route element={<WorkspaceShell />}>
-              <Route path="/manager" element={<WorkspaceHome area="manager" />} />
+              <Route path="/manager" element={<DashboardPage />} />
+              <Route path="/manager/cameras" element={<CamerasPage />} />
               <Route path="/manager/employees" element={<EmployeesPage />} />
               <Route path="/manager/schedule" element={<SchedulePage />} />
             </Route>

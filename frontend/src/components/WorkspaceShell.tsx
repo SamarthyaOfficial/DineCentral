@@ -22,6 +22,7 @@ const SHELLS: Record<Exclude<Role, 'CUSTOMER'>, { title: string; nav: NavItem[] 
       { to: '/manager', label: 'Dashboard' },
       { to: '/manager/employees', label: 'Employees' },
       { to: '/manager/schedule', label: 'Schedule' },
+      { to: '/manager/cameras', label: 'Cameras' },
       { to: '/kitchen', label: 'Kitchen' },
       { to: '/counter', label: 'Counter' },
     ],

@@ -144,6 +144,24 @@ export interface AttendanceReport {
   stillClockedIn: number
 }
 
+// ---- Phase 6: manager dashboard ----
+export interface DashboardData {
+  branchId: number | null
+  days: number
+  kpis: {
+    ordersToday: number
+    revenueToday: number
+    ordersInRange: number
+    revenueInRange: number
+    averageOrderValue: number
+    activeOrders: number
+    staffClockedIn: number
+  }
+  daily: { date: string; orders: number; revenue: number }[]
+  topDishes: { name: string; quantity: number; revenue: number }[]
+  branches: { branchId: number; name: string; orders: number; revenue: number }[]
+}
+
 export interface CheckoutResponse {
   checkoutUrl: string
   provider: 'stripe' | 'mock'

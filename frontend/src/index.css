@@ -142,3 +142,47 @@ input, select, textarea {
     transition: none;
   }
 }
+
+/* ------------------------------------------------------------------
+   SIMULATED CCTV FEEDS (no real cameras or video: just animation)
+   A dark scene, a few drifting "figures", a scan line and film grain, so the wall of cameras looks alive.
+   ------------------------------------------------------------------ */
+.cctv-feed {
+  position: relative;
+  overflow: hidden;
+  background: radial-gradient(120% 90% at 30% 20%, #26303a 0%, #11161b 70%);
+}
+.cctv-feed::before { /* film grain + faint horizontal lines */
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.04) 0 1px, transparent 1px 3px);
+  mix-blend-mode: screen;
+  pointer-events: none;
+}
+.cctv-feed::after { /* the moving scan line */
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 18%;
+  background: linear-gradient(to bottom, transparent, rgba(160, 255, 200, 0.10), transparent);
+  animation: cctv-scan 5s linear infinite;
+  pointer-events: none;
+}
+.cctv-figure {
+  position: absolute;
+  width: 9%;
+  aspect-ratio: 1 / 2.2;
+  border-radius: 40% 40% 20% 20%;
+  background: rgba(190, 210, 220, 0.22);
+  filter: blur(1.5px);
+  animation: cctv-walk var(--dur, 14s) linear infinite alternate;
+  animation-delay: var(--delay, 0s);
+}
+@keyframes cctv-scan { from { top: -20%; } to { top: 110%; } }
+@keyframes cctv-walk { from { transform: translateX(0); } to { transform: translateX(calc(var(--span, 300%))); } }
+.cctv-paused .cctv-feed::after, .cctv-paused .cctv-figure { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) {
+  .cctv-feed::after, .cctv-figure { animation: none; }
+}
