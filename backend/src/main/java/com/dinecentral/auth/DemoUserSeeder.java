@@ -1,5 +1,6 @@
 package com.dinecentral.auth;
 
+import com.dinecentral.branch.BranchRepository;
 import com.dinecentral.user.Role;
 import com.dinecentral.user.User;
 import com.dinecentral.user.UserRepository;
@@ -25,26 +26,31 @@ public class DemoUserSeeder implements ApplicationRunner {
     private static final Logger log = LoggerFactory.getLogger(DemoUserSeeder.class);
 
     private final UserRepository users;
+    private final BranchRepository branches;
     private final PasswordEncoder encoder;
     private final String demoPassword;
 
-    public DemoUserSeeder(UserRepository users, PasswordEncoder encoder,
+    public DemoUserSeeder(UserRepository users, BranchRepository branches, PasswordEncoder encoder,
                           @Value("${app.demo-password}") String demoPassword) {
         this.users = users;
+        this.branches = branches;
         this.encoder = encoder;
         this.demoPassword = demoPassword;
     }
 
     @Override
     public void run(ApplicationArguments args) {
-        seed("manager@dinecentral.local", "Demo Manager", Role.MANAGER);
-        seed("staff@dinecentral.local", "Demo Staff", Role.STAFF);
-        seed("customer@dinecentral.local", "Demo Customer", Role.CUSTOMER);
+        // Employees work at the first branch (alphabetically: Downtown). The manager oversees all.
+        Long downtown = branches.findAllByOrderByNameAsc().stream().findFirst().map(b -> b.getId()).orElse(null);
+        seed("manager@dinecentral.local", "Demo Manager", Role.MANAGER, null);
+        seed("kitchen@dinecentral.local", "Demo Cook", Role.KITCHEN, downtown);
+        seed("staff@dinecentral.local", "Demo Staff", Role.STAFF, downtown);
+        seed("customer@dinecentral.local", "Demo Customer", Role.CUSTOMER, null);
     }
 
-    private void seed(String email, String name, Role role) {
+    private void seed(String email, String name, Role role, Long branchId) {
         if (!users.existsByEmailIgnoreCase(email)) {
-            users.save(new User(email, encoder.encode(demoPassword), name, role));
+            users.save(new User(email, encoder.encode(demoPassword), name, role, branchId));
             log.info("Seeded demo {} account: {}", role, email);
         }
     }

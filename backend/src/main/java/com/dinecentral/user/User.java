@@ -36,6 +36,10 @@ public class User {
     @Column(nullable = false)
     private Role role;
 
+    /** The branch an employee works at (null for customers and for managers who see every branch). */
+    @Column(name = "branch_id")
+    private Long branchId;
+
     @Column(name = "created_at", nullable = false, insertable = false, updatable = false)
     private Instant createdAt; // filled by the DB default now()
 
@@ -49,7 +53,13 @@ public class User {
         this.role = role;
     }
 
+    public User(String email, String passwordHash, String fullName, Role role, Long branchId) {
+        this(email, passwordHash, fullName, role);
+        this.branchId = branchId;
+    }
+
     public Long getId() { return id; }
+    public Long getBranchId() { return branchId; }
     public String getEmail() { return email; }
     public String getPasswordHash() { return passwordHash; }
     public String getFullName() { return fullName; }

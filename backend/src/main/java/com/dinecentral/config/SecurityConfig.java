@@ -42,6 +42,10 @@ public class SecurityConfig {
                                 "/api/hello", "/api/categories", "/api/menu-items/**", "/api/branches").permitAll()
                         .requestMatchers("/actuator/health", "/swagger-ui.html", "/swagger-ui/**",
                                 "/v3/api-docs/**").permitAll()
+                        // Role-locked areas. Managers may enter every area; everyone else only their own.
+                        .requestMatchers("/api/kitchen/**").hasAnyRole("KITCHEN", "MANAGER")
+                        .requestMatchers("/api/counter/**").hasAnyRole("STAFF", "MANAGER")
+                        .requestMatchers("/api/manager/**").hasRole("MANAGER")
                         // DENY BY DEFAULT: everything else needs a valid login. Forgetting to
                         // list a new endpoint fails safe (locked), not open.
                         .anyRequest().authenticated())
