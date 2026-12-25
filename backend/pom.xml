@@ -50,6 +50,12 @@
       <artifactId>spring-boot-starter-actuator</artifactId>
     </dependency>
 
+    <!-- WebSocket: two-way live connections (used for the customer <-> kitchen order chat) -->
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-websocket</artifactId>
+    </dependency>
+
     <!-- Spring Security: the filter chain, password encoding, role checks -->
     <dependency>
       <groupId>org.springframework.boot</groupId>

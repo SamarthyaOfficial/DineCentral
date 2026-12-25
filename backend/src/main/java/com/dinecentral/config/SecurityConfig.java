@@ -43,6 +43,9 @@ public class SecurityConfig {
                         .requestMatchers("/api/auth/register", "/api/auth/login").permitAll()
                         .requestMatchers(HttpMethod.GET,
                                 "/api/hello", "/api/categories", "/api/menu-items/**", "/api/branches", "/api/search/**").permitAll()
+                        // The chat WebSocket: browsers cannot send an Authorization header on a WebSocket, so the login
+                        // token travels in the first message instead and ChatWebSocketHandler verifies it (see its comment).
+                        .requestMatchers("/ws/chat").permitAll()
                         .requestMatchers("/actuator/health", "/swagger-ui.html", "/swagger-ui/**",
                                 "/v3/api-docs/**").permitAll()
                         // Role-locked areas. Managers may enter every area; everyone else only their own.
