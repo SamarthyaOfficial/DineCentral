@@ -67,6 +67,11 @@ Attendance, employees, sales, and branch views (two branches already exist).
 ### Phase 7 (DONE in part): Simulated CCTV, multi-branch polish, going online
 Simulated camera wall is built (clearly labelled, animation only). Multi-branch is built throughout (branch-scoped kitchen, staff, dashboard). Deployment is written up as a guide (`docs/DEPLOYMENT.md`); nothing is actually deployed.
 
+## Later (ideas agreed but not built yet)
+- **"Call the waiter" over WebSocket:** a customer taps one button on their table/order page; staff screens get an instant alert and one tap acknowledges it, and the customer sees "someone is on their way". (Reuses the chat WebSocket plumbing.)
+- **Shared table cart:** friends at one table add dishes to one live cart together.
+- **Redis (or Postgres LISTEN/NOTIFY) between backend servers:** only needed when running more than one backend instance. See `docs/SCALING.md`.
+
 ## Why this order
 - **Roles first (2.5).** The gateway and the role-based shells are the backbone of the "full platform" pitch, and every later feature (kitchen, staff time, dashboard) simply plugs into a shell that already exists.
 - **Customer side first, then the restaurant's back office.** The storefront (looks, photos, smart search) is finished before the staff features. That is also the better moment to connect your ClickStream Analytics project: its data about searches and clicks will be much more interesting once mood search exists.
