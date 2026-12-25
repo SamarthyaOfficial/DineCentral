@@ -2,7 +2,7 @@
 
 How to use this: read one section at a time. After each one, close the page and try to say it out loud in your own words, in 2 or 3 sentences. If you get stuck, that is the exact spot to tell me about. Nobody is grading you.
 
-This covers what we've built so far: the menu, logging in, and ordering and paying.
+This covers what we've built so far: the menu, logging in, ordering and paying, the role-based front door, and the look and feel.
 
 ---
 
@@ -155,6 +155,46 @@ Write or say your answers in your own words. Short is fine, and "I don't get thi
 
 ---
 
-## 9. What we will not do until you're ready
+## 9. The front door: "Who are you?" (Phase 2.5)
+
+**What you see:** the first screen asks "Who are you?" with three doors: Customer, Restaurant team, Manager.
+
+**The most important idea: the door is a hint, not a key.** Think of an office building with three entrances. Walking in through the "Manager" entrance does not make you a manager. At the reception desk they check your ID card, and the ID card (your account) says what you really are. Our website works the same way: after you sign in, the **server** tells the website your real role. If the role doesn't match the door (a customer at the manager door), the website politely turns you away and never keeps you logged in.
+
+**Four kinds of ID card (roles):** customer, kitchen (cooks), staff (counter), manager.
+
+**Each role gets its own "room":** its own title bar and menu. Customers see the shop. Kitchen, counter and manager each get their own area. They are placeholders for now ("coming in Phase 4"), but they already call real server addresses that are locked.
+
+**Locked on the server, not just hidden:** hiding a button is like painting a door to look like a wall. Anyone can still push on it. So the server itself refuses (403, "you're known but not allowed") if the wrong role knocks on a locked address. We have a test that tries every role against every area (12 combinations) to prove it.
+
+**Why employees have a branch:** a cook works at one particular restaurant location. The database enforces it: you cannot create a kitchen or counter account without a branch. Managers oversee all branches. That is what makes it a platform for a *chain* of restaurants.
+
+**Say it back:** "I click the Manager door but my account is a customer account. What happens, and why?"
+
+---
+
+## 10. The look and feel (Phase 2.6)
+
+- **Veg / non-veg switch:** the menu always knew which dishes were vegetarian. The switch just asks the server for "only veg" or "only non-veg" dishes, and the website remembers your choice for next time. Each dish has the familiar green or red square mark.
+- **Dark mode:** instead of repainting every box, we keep one list of paint colours and swap the whole list when you flip the switch. It starts from your computer's own setting and remembers your choice. A tiny script runs *before* the page appears so you never see a white flash.
+- **"3D" boxes:** this is an illusion. A faint light edge on top, a few soft shadows at different distances, and a small lift when you hover make boxes look raised. Buttons have a solid darker edge underneath and squash down when pressed. It switches itself off if your computer asks for "reduce motion".
+- **Page slide:** when you change pages, the old one fades and slides left and the new one slides in. Also off for "reduce motion".
+- **Dish photos:** each dish shows a small picture in the list and a big one on its own page, along with a longer description. For now the "picture" is placeholder art (a coloured tile with an emoji). When real photos exist, we just drop the files in a folder and tell the database their names. If a photo fails to load, the placeholder shows instead.
+
+**Say it back:** "How can one switch turn the entire site dark without editing every box?"
+
+---
+
+## 11. Second bug story: the migration that failed on real data
+
+When I added "kitchen and counter staff must belong to a branch" to the database, the backend refused to start on your computer. Why? A demo staff account from Phase 2 already existed, with no branch, and the new rule rejected it. The database (wisely) undid the change completely, so nothing was damaged.
+
+**Why our tests didn't catch it:** the tests always start with a brand new empty database, where no such old account exists.
+
+**The fix:** before adding the rule, give existing staff a branch. **The new test:** build a database in its old shape, add an old-style account, then upgrade it. Real systems have old data, so upgrades must be tested against old data.
+
+---
+
+## 12. What we will not do until you're ready
 
 No more code walk-throughs and no more quizzes. When you feel comfortable with these sections, we can build a short "interview answers" file together, in your words, one topic at a time.

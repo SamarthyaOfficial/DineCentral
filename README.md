@@ -2,7 +2,7 @@
 
 A restaurant operations platform for **customers** (menu, cart, checkout, live order tracking), **staff** (clock in/out, kitchen display) and **managers** (attendance, sales, branches).
 
-> Status: **Phase 2**: browse and search the menu, sign up / log in (JWT, roles), place orders priced by the server, pay (Stripe test mode or a built-in mock) and see order history. Features arrive phase by phase (see [Roadmap](#roadmap)).
+> Status: **Phase 2.6**: a "Who are you?" front door with role-based interfaces, dark/light mode, veg filter, dish art, plus: browse and search the menu, sign up / log in (JWT, roles), place orders priced by the server, pay (Stripe test mode or a built-in mock) and see order history. Features arrive phase by phase (see [Roadmap](#roadmap)).
 
 **Stack:** Java 21 · Spring Boot 3 · Spring Data JPA · Flyway · PostgreSQL · React · Vite · TypeScript · Tailwind · Docker Compose
 
@@ -27,7 +27,7 @@ Then open:
 
 | What | URL |
 |---|---|
-| Storefront (React) | http://localhost:5173 |
+| Start page, "Who are you?" (React) | http://localhost:5173 |
 | Menu API | http://localhost:8080/api/menu-items |
 | Swagger UI (try the API) | http://localhost:8080/swagger-ui.html |
 | Health check | http://localhost:8080/actuator/health |
@@ -43,10 +43,11 @@ Created automatically on startup (disable with `APP_SEED_DEMO_USERS=false`). Pas
 | Email | Role |
 |---|---|
 | `customer@dinecentral.local` | CUSTOMER |
-| `staff@dinecentral.local` | STAFF |
+| `kitchen@dinecentral.local` | KITCHEN (Downtown branch) |
+| `staff@dinecentral.local` | STAFF (Downtown branch) |
 | `manager@dinecentral.local` | MANAGER |
 
-You can also just click **Sign up** to create your own customer account.
+Pick the matching door on the start page: Customer, Restaurant team (kitchen, staff) or Manager. A wrong door is refused. You can also click **Sign up** at the customer door to create your own customer account.
 
 ## Payments: mock by default, Stripe test mode optional
 
@@ -66,7 +67,7 @@ Public: menu and branches. Everything else requires `Authorization: Bearer <toke
 | Endpoint | Description |
 |---|---|
 | `GET /api/categories` | All categories, in display order |
-| `GET /api/menu-items?category=pizza&q=chicken` | Available items; both filters optional |
+| `GET /api/menu-items?category=pizza&q=chicken&diet=veg` | Available items; all filters optional (`diet` = `veg` or `nonveg`) |
 | `GET /api/menu-items/{id}` | One item, or `404` |
 | `GET /api/branches` | The restaurant branches |
 | `POST /api/auth/register` | Create a CUSTOMER account, returns a token |
@@ -76,6 +77,7 @@ Public: menu and branches. Everything else requires `Authorization: Bearer <toke
 | `POST /api/orders/{id}/checkout` | Start payment, returns where to send the browser |
 | `POST /api/orders/{id}/confirm-payment` | Verify payment with the provider and mark the order paid |
 | `GET /api/orders`, `GET /api/orders/{id}` | Your own orders only |
+| `GET /api/kitchen/overview`, `/api/counter/overview`, `/api/manager/overview` | Role-locked placeholders (kitchen, counter staff, manager; managers may enter all) |
 
 ## Running without Docker for the backend (faster dev loop)
 
@@ -118,8 +120,8 @@ Full plain-English plan in [`docs/ROADMAP.md`](docs/ROADMAP.md).
 - [x] **Phase 0**: skeleton, Docker Compose, hello endpoint
 - [x] **Phase 1**: storefront MVP (menu, search, cart, seed data)
 - [x] **Phase 2**: auth (JWT, roles), orders, Stripe test checkout
-- [ ] Phase 2.5: "Who are you?" gateway + role-based interfaces (customer, kitchen, staff, manager)
-- [ ] Phase 2.6: look and feel (veg/non-veg filter, dark mode, 3D-style cards, page transitions, dish photos)
+- [x] **Phase 2.5**: "Who are you?" gateway + role-based interfaces (customer, kitchen, staff, manager)
+- [x] **Phase 2.6**: look and feel (veg/non-veg filter, dark mode, 3D-style cards, page transitions, dish photos)
 - [ ] Phase 3: smart "mood" search (embeddings + pgvector)
 - [ ] Phase 4: live kitchen display + live order tracking
 - [ ] Phase 5: staff clock in/out, shifts, employee profiles

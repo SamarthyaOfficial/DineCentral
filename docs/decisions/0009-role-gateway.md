@@ -1,6 +1,6 @@
 # 0009: "Who are you?" gateway with server-decided roles
 
-**Status:** proposed (to be built in Phase 2.5)
+**Status:** accepted and built (Phase 2.5)
 
 **Context:** One platform serves customers, kitchen staff, counter staff and managers of a multi-branch restaurant chain. The owner wants the first screen to ask who the visitor is and show a role-specific interface.
 

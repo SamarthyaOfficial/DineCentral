@@ -8,9 +8,12 @@ Plain-English plan. Each phase is small on purpose: a few related things, then a
 - **Phase 1:** menu, categories, search, item pages, cart
 - **Phase 2:** sign up / log in, orders priced by the server, payment (mock; Stripe test mode ready), order history
 
+- **Phase 2.5:** "Who are you?" gateway, four roles, role-based interfaces (built 2026-12-25)
+- **Phase 2.6:** veg/non-veg filter, dark mode, 3D-style cards, page transitions, dish photos with placeholder art (built 2026-12-25)
+
 ## Next (recommended order)
 
-### Phase 2.5: "Who are you?" gateway and role-based interfaces
+### Phase 2.5 (DONE): "Who are you?" gateway and role-based interfaces
 The first screen when the site opens: three big choices, **Customer**, **Restaurant team** (kitchen and counter staff) and **Manager**. Each leads to its own sign-in and its own interface.
 
 **How it behaves:**
@@ -26,7 +29,7 @@ The first screen when the site opens: three big choices, **Customer**, **Restaur
 - The gateway becomes the first page, so the storefront home moves to its own address (`/store`). All other storefront pages keep their addresses. For your future ClickStream visitor scripts, choosing "Customer" becomes one extra clickable step (a real link with a stable label), which is itself useful funnel data.
 - "Platform for restaurant chains" is accurate: one company, many branches, several roles. It is not a multi-company (SaaS) product, so in an interview call it a "multi-branch restaurant chain platform" and don't claim more.
 
-### Phase 2.6: Look and feel (the easy, visible wins)
+### Phase 2.6 (DONE): Look and feel (the easy, visible wins)
 Small, mostly frontend. Good for motivation and nothing here is conceptually hard.
 - **Veg / non-veg switch** on the menu: All, Veg only, Non-veg only. (We already store a "vegetarian" flag on every dish, so this is mostly a button plus a filter.) Your choice is remembered.
 - **Dark and light mode** switch. Starts with whatever your computer uses; your choice is remembered.
