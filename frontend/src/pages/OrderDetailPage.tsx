@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import LiveBadge from '../components/LiveBadge'
+import OrderChat from '../components/OrderChat'
 import OrderProgress from '../components/OrderProgress'
 import OrderStatusBadge from '../components/OrderStatusBadge'
 import StatusMessage from '../components/StatusMessage'
@@ -60,6 +61,10 @@ export default function OrderDetailPage() {
             ))}
           </ul>
           <p className="mt-3 text-right text-lg font-semibold">Total {formatPrice(order.total)}</p>
+          {/* Chat opens once the order is paid; after hand-over it stays readable but closed. */}
+          {order.status !== 'PENDING_PAYMENT' && order.status !== 'CANCELLED' && (
+            <OrderChat orderId={order.id} viewer="customer" connectWhenClosed />
+          )}
         </article>
       )}
     </div>

@@ -172,3 +172,41 @@ export interface CreateOrderPayload {
   branchId: number
   items: { menuItemId: number; quantity: number }[]
 }
+
+/** One message in an order's chat (customer <-> kitchen). */
+export interface ChatMessage {
+  id: number
+  orderId: number
+  senderRole: Role
+  senderName: string
+  body: string
+  createdAt: string
+}
+
+// ---- food assistant ----
+/** A health condition or allergy the assistant can take into account (the server owns the list and the rules). */
+export interface AssistantCondition {
+  code: string
+  label: string
+  description: string
+}
+
+/** A suggested dish, with the plain-language reasons it fits the person's conditions. */
+export interface AssistantDish extends MenuItem {
+  reasons: string[]
+}
+
+export interface AssistantReply {
+  reply: string
+  dishes: AssistantDish[]
+  /** The conditions that were applied (from the chips and from what the person wrote). */
+  conditions: { code: string; label: string }[]
+  /** True when the wording came from the AI model; false when it is the built-in rule-based answer. */
+  aiPowered: boolean
+  disclaimer: string
+}
+
+export interface AssistantTurn {
+  role: 'user' | 'assistant'
+  content: string
+}

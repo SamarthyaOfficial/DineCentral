@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useAuth } from '../../auth/AuthProvider'
 import BranchPicker from '../../components/BranchPicker'
 import LiveBadge from '../../components/LiveBadge'
+import OrderChat from '../../components/OrderChat'
 import { fetchKitchenOrders, moveKitchenOrder } from '../../lib/api'
 import type { KitchenOrder, OrderStatus } from '../../lib/types'
 import { useLiveData } from '../../lib/useLiveData'
@@ -25,6 +26,8 @@ export default function KitchenPage() {
   const [actionError, setActionError] = useState<string | null>(null)
   const [busy, setBusy] = useState<number | null>(null)
   const now = useNow()
+  // Orders where the customer wrote and we have not opened the chat yet (shown as a badge on the card).
+  const [waiting, setWaiting] = useState<Set<number>>(new Set())
 
   // Kitchen staff always work with their own branch (the server knows it); managers choose one.
   const branchParam = isManager ? (picked ?? undefined) : undefined
@@ -35,6 +38,9 @@ export default function KitchenPage() {
     () => (ready ? fetchKitchenOrders(branchParam) : Promise.resolve([])),
     `kitchen:${branchParam ?? 'own'}:${ready}`,
     ready ? `/api/kitchen/stream${query}` : null,
+    (e) => {
+      if (e.senderRole === 'CUSTOMER') setWaiting((w) => new Set(w).add(e.orderId))
+    },
   )
 
   async function move(order: KitchenOrder, to: 'PREPARING' | 'READY') {
@@ -77,7 +83,14 @@ export default function KitchenPage() {
                   <li key={o.id}>
                     <article id={`kitchen-order-${o.id}`} className="rounded-lg border border-gray-200 p-3">
                       <p className="flex justify-between font-semibold">
-                        <span>Order #{o.id}</span>
+                        <span>
+                          Order #{o.id}
+                          {waiting.has(o.id) && (
+                            <span id={`chat-waiting-${o.id}`} className="ml-2 rounded-full bg-orange-600 px-2 py-0.5 text-xs font-normal text-white">
+                              💬 new message
+                            </span>
+                          )}
+                        </span>
                         <span className="text-xs font-normal text-gray-500">{minutesAgo(o.paidAt, now)}</span>
                       </p>
                       <ul className="mt-2 space-y-1">
@@ -85,6 +98,8 @@ export default function KitchenPage() {
                           <li key={i.name} className="text-lg"><strong>{i.quantity}×</strong> {i.name}</li>
                         ))}
                       </ul>
+                      <OrderChat orderId={o.id} viewer="staff"
+                        onOpen={() => setWaiting((w) => { const n = new Set(w); n.delete(o.id); return n })} />
                       {col.next && (
                         <button type="button" data-track="kitchen-advance" disabled={busy === o.id}
                           onClick={() => void move(o, col.next!.to)}

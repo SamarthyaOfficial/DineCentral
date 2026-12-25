@@ -9,6 +9,7 @@ import PlainLayout from './components/PlainLayout'
 import ProtectedRoute from './components/ProtectedRoute'
 import RoleRoute from './components/RoleRoute'
 import WorkspaceShell from './components/WorkspaceShell'
+import AssistantPage from './pages/AssistantPage'
 import BranchesPage from './pages/BranchesPage'
 import CartPage from './pages/CartPage'
 import CreditsPage from './pages/CreditsPage'
@@ -93,6 +94,7 @@ export default function App() {
               <Route path="/checkout" element={<CheckoutPage />} />
               <Route path="/checkout/success" element={<CheckoutSuccessPage />} />
               <Route path="/checkout/cancelled" element={<CheckoutCancelledPage />} />
+              <Route path="/assistant" element={<AssistantPage />} />
               <Route path="/orders" element={<OrdersPage />} />
               <Route path="/orders/:id" element={<OrderDetailPage />} />
             </Route>

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useAuth } from '../../auth/AuthProvider'
 import BranchPicker from '../../components/BranchPicker'
 import LiveBadge from '../../components/LiveBadge'
+import OrderChat from '../../components/OrderChat'
 import { completeCounterOrder, fetchCounterOrders } from '../../lib/api'
 import type { KitchenOrder } from '../../lib/types'
 import { useLiveData } from '../../lib/useLiveData'
@@ -60,6 +61,7 @@ export default function CounterPage() {
                   <li key={i.name}><strong>{i.quantity}×</strong> {i.name}</li>
                 ))}
               </ul>
+              <OrderChat orderId={o.id} viewer="staff" />
               <button type="button" data-track="counter-complete" disabled={busy === o.id} onClick={() => void handOver(o)}
                 className="btn-3d mt-3 w-full rounded-lg bg-orange-600 py-2 font-medium text-white hover:bg-orange-700 disabled:opacity-60">
                 Handed to customer

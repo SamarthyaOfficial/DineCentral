@@ -20,6 +20,7 @@ export function useLiveData<T>(
   loader: () => Promise<T>,
   key: string,
   streamUrl: string | null | ((data: T | null) => string | null),
+  onChat?: (e: { orderId: number; senderRole: string }) => void,
 ): { data: T | null; error: string | null; connected: boolean; refresh: () => void } {
   const [state, setState] = useState<State<T>>({ data: null, error: null })
   const [tick, setTick] = useState(0)
@@ -38,6 +39,6 @@ export function useLiveData<T>(
   }, [key, tick])
 
   const url = typeof streamUrl === 'function' ? streamUrl(state.data) : streamUrl
-  const connected = useLiveRefresh(url, refresh)
+  const connected = useLiveRefresh(url, refresh, onChat)
   return { ...state, connected, refresh }
 }

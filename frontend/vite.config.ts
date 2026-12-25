@@ -26,6 +26,11 @@ export default defineConfig(({ mode }) => {
           target: `http://localhost:${backendPort}`,
           changeOrigin: true,
         },
+        // The order chat WebSocket. `ws: true` makes the proxy forward the upgrade handshake too.
+        '/ws': {
+          target: `http://localhost:${backendPort}`,
+          ws: true,
+        },
       },
     },
   }

@@ -66,6 +66,9 @@ describe('<KitchenPage />', () => {
   it('does not offer buttons on the "Ready" column (the counter hands those over)', async () => {
     renderKitchen()
     await waitFor(() => screen.getByText('Order #13'))
-    expect(document.querySelector('#col-ready')?.querySelector('button')).toBeNull()
+    // The only button is the chat toggle: there is no "advance" action in this column.
+    const buttons = Array.from(document.querySelectorAll('#col-ready button'))
+    expect(buttons.every((b) => b.id.startsWith('chat-toggle-'))).toBe(true)
+    expect(document.querySelector('#col-ready [data-track="kitchen-advance"]')).toBeNull()
   })
 })

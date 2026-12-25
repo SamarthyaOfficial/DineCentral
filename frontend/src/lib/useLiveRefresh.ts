@@ -6,11 +6,17 @@ import { openEventStream } from './sse'
  * says something changed, and also each time the connection (re)opens, so a missed message can never
  * leave the screen stale. Pass url = null to stay disconnected. Returns whether the stream is live.
  */
-export function useLiveRefresh(url: string | null, refresh: () => void): boolean {
+export function useLiveRefresh(
+  url: string | null,
+  refresh: () => void,
+  onChat?: (e: { orderId: number; senderRole: string }) => void,
+): boolean {
   const [connected, setConnected] = useState(false)
   const refreshRef = useRef(refresh) // always call the latest `refresh` without reopening the stream
+  const chatRef = useRef(onChat)
   useEffect(() => {
     refreshRef.current = refresh
+    chatRef.current = onChat
   })
 
   useEffect(() => {
@@ -23,6 +29,13 @@ export function useLiveRefresh(url: string | null, refresh: () => void): boolean
       onClose: () => setConnected(false),
       onMessage: (m) => {
         if (m.event === 'order-changed') refreshRef.current()
+        if (m.event === 'chat-message' && chatRef.current) {
+          try {
+            chatRef.current(JSON.parse(m.data))
+          } catch {
+            // a malformed event is ignored
+          }
+        }
       },
     })
     return () => {

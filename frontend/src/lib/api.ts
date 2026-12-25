@@ -1,6 +1,9 @@
 import { clearSession, getToken } from './authStore'
 import type {
   AreaOverview,
+  AssistantCondition,
+  AssistantReply,
+  AssistantTurn,
   AuthResponse,
   Branch,
   Category,
@@ -159,3 +162,8 @@ export const confirmPayment = (orderId: number, reference: string) =>
   request<Order>('POST', `/api/orders/${orderId}/confirm-payment`, { reference })
 export const fetchOrders = () => request<Order[]>('GET', '/api/orders')
 export const fetchOrder = (id: number) => request<Order>('GET', `/api/orders/${id}`)
+
+// ---- food assistant (needs a login) ----
+export const fetchAssistantConditions = () => request<AssistantCondition[]>('GET', '/api/assistant/conditions')
+export const askAssistant = (messages: AssistantTurn[], conditions: string[]) =>
+  request<AssistantReply>('POST', '/api/assistant/chat', { messages, conditions })

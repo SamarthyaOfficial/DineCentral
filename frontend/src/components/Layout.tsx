@@ -28,6 +28,9 @@ export default function Layout() {
             <Link to="/menu" id="nav-menu" data-track="nav-menu" className="hover:underline">
               Full menu
             </Link>
+            <Link to="/assistant" id="nav-assistant" data-track="nav-assistant" className="hover:underline">
+              Food assistant
+            </Link>
             <Link to="/branches" id="nav-branches" data-track="nav-branches" className="hover:underline">
               Branches
             </Link>
