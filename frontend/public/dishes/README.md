@@ -1,11 +1,13 @@
 # Dish photos
 
-Dishes show placeholder art (a gradient + emoji) until they have a real photo.
+Real photographs (640x480 JPEG, about 50-150 KB each), one per dish, named `<dish-slug>.jpg`.
+They come from Wikimedia Commons under free licences; the photographers and licences are listed in
+`src/data/photoCredits.json` (shown on the site at /credits) and in `docs/PHOTO_CREDITS.md`.
 
-To add real photos later:
-1. Put the image files in this folder (for example `margherita.webp`). Use about 640x480 px, WebP or JPEG, under 100 KB each.
-2. Point the dish at it with a new database migration, e.g.
-   `UPDATE menu_items SET image_url = '/dishes/margherita.webp' WHERE name = 'Margherita';`
-3. Keep a note of each photo's source and licence (credit if required).
+A dish without a photo shows illustrated placeholder art instead. Currently: Garlic Bread,
+Mushroom Risotto and Sparkling Water.
 
-No code change is needed: the app uses the photo when `image_url` is set and the file loads.
+To add or replace a photo:
+1. Put the JPEG here (about 640x480, under 150 KB). Keep a note of its source and licence.
+2. Add a NEW database migration that sets `image_url` (see backend/.../V11__photos_only_where_they_exist.sql).
+3. Add the photo to the credits files.

@@ -86,9 +86,17 @@ class MenuApiIntegrationTest extends AbstractIntegrationTest {
     }
 
     @Test
-    void everyDishPointsAtItsPhotoFile() throws Exception {
-        mvc.perform(get("/api/menu-items"))
-                .andExpect(jsonPath("$[*].imageUrl", org.hamcrest.Matchers.everyItem(org.hamcrest.Matchers.startsWith("/dishes/"))));
+    void everyPhotoLinkPointsAtARealFileAndMostDishesHaveOne() throws Exception {
+        String body = mvc.perform(get("/api/menu-items")).andReturn().getResponse().getContentAsString();
+        int withPhoto = 0;
+        for (com.fasterxml.jackson.databind.JsonNode dish : new com.fasterxml.jackson.databind.ObjectMapper().readTree(body)) {
+            if (dish.get("imageUrl").isNull()) continue;
+            withPhoto++;
+            // a link to a missing file would show a broken image (404), so check the file really exists
+            java.nio.file.Path file = java.nio.file.Path.of("..", "frontend", "public", dish.get("imageUrl").asText().substring(1));
+            org.assertj.core.api.Assertions.assertThat(file).as("photo file for " + dish.get("name").asText()).exists();
+        }
+        org.assertj.core.api.Assertions.assertThat(withPhoto).isGreaterThanOrEqualTo(30);
     }
 
     @Test
