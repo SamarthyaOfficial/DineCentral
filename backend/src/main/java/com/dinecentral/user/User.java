@@ -9,6 +9,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import java.time.Instant;
+import java.time.LocalDate;
 
 /**
  * Entity for `users`. Only the HASH of the password is stored.
@@ -40,6 +41,18 @@ public class User {
     @Column(name = "branch_id")
     private Long branchId;
 
+    private String phone;
+
+    @Column(name = "job_title")
+    private String jobTitle;
+
+    @Column(name = "hired_on")
+    private LocalDate hiredOn;
+
+    /** A deactivated employee keeps their history but can no longer log in. */
+    @Column(nullable = false)
+    private boolean active = true;
+
     @Column(name = "created_at", nullable = false, insertable = false, updatable = false)
     private Instant createdAt; // filled by the DB default now()
 
@@ -60,6 +73,19 @@ public class User {
 
     public Long getId() { return id; }
     public Long getBranchId() { return branchId; }
+    public String getPhone() { return phone; }
+    public String getJobTitle() { return jobTitle; }
+    public LocalDate getHiredOn() { return hiredOn; }
+    public boolean isActive() { return active; }
+
+    public void setProfile(String phone, String jobTitle, LocalDate hiredOn) {
+        this.phone = phone;
+        this.jobTitle = jobTitle;
+        this.hiredOn = hiredOn;
+    }
+
+    public void moveToBranch(Long branchId) { this.branchId = branchId; }
+    public void setActive(boolean active) { this.active = active; }
     public String getEmail() { return email; }
     public String getPasswordHash() { return passwordHash; }
     public String getFullName() { return fullName; }

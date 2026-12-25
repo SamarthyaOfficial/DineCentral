@@ -49,6 +49,8 @@ public class SecurityConfig {
                         .requestMatchers("/api/kitchen/**").hasAnyRole("KITCHEN", "MANAGER")
                         .requestMatchers("/api/counter/**").hasAnyRole("STAFF", "MANAGER")
                         .requestMatchers("/api/manager/**").hasRole("MANAGER")
+                        // Kitchen and counter staff use the time clock and see their own shifts (managers have no single branch to clock in at).
+                        .requestMatchers("/api/me/clock/**", "/api/me/shifts").hasAnyRole("KITCHEN", "STAFF")
                         // DENY BY DEFAULT: everything else needs a valid login. Forgetting to
                         // list a new endpoint fails safe (locked), not open.
                         .anyRequest().authenticated())

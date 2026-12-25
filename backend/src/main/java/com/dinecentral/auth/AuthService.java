@@ -39,6 +39,7 @@ public class AuthService {
         // One generic message for "no such user" and "wrong password": telling them apart
         // would let attackers discover which emails have accounts (user enumeration).
         User user = users.findByEmailIgnoreCase(req.email().trim())
+                .filter(User::isActive) // deactivated employees get the same generic error
                 .filter(u -> encoder.matches(req.password(), u.getPasswordHash()))
                 .orElseThrow(() -> new UnauthorizedException("Invalid email or password"));
         return toResponse(user);

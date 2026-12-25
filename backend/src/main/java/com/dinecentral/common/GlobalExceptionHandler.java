@@ -2,6 +2,7 @@ package com.dinecentral.common;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
@@ -49,6 +50,12 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(PaymentException.class)
     public ProblemDetail handlePayment(PaymentException ex) {
         return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_GATEWAY, "The payment provider could not be reached. Please try again.");
+    }
+
+    /** A database rule said no (e.g. a second open clock-in session). The database is the last line of defence. */
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ProblemDetail handleIntegrity(DataIntegrityViolationException ex) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, "That conflicts with existing data");
     }
 
     /** Two requests changed the same order at once (see @Version on Order): ask the client to retry. */

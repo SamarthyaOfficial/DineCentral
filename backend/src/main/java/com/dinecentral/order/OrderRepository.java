@@ -20,15 +20,16 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
             """)
     List<Order> findAllByUserId(@Param("userId") Long userId);
 
-    /** The kitchen/counter queue: one branch, certain statuses, oldest paid order first. */
+    /** The kitchen/counter queue: one branch, certain statuses, paid since `since`, oldest first. */
     @Query("""
             select distinct o from Order o
             join fetch o.branch
             left join fetch o.items
-            where o.branch.id = :branchId and o.status in :statuses
+            where o.branch.id = :branchId and o.status in :statuses and o.paidAt >= :since
             order by o.paidAt asc, o.id asc
             """)
-    List<Order> findByBranchAndStatuses(@Param("branchId") Long branchId, @Param("statuses") Collection<OrderStatus> statuses);
+    List<Order> findByBranchAndStatuses(@Param("branchId") Long branchId, @Param("statuses") Collection<OrderStatus> statuses,
+                                        @Param("since") java.time.Instant since);
 
     @Query("select o from Order o join fetch o.branch left join fetch o.items where o.id = :id")
     Optional<Order> findWithDetailsById(@Param("id") Long id);

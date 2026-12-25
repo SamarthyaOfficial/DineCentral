@@ -9,6 +9,9 @@ import com.dinecentral.order.OrderRepository;
 import com.dinecentral.order.OrderStatus;
 import com.dinecentral.user.Role;
 import com.dinecentral.user.UserRepository;
+import java.time.Clock;
+import java.time.Duration;
+import java.time.Instant;
 import java.util.List;
 import java.util.Set;
 import org.springframework.context.ApplicationEventPublisher;
@@ -23,11 +26,16 @@ public class FulfilmentService {
     private final OrderRepository orders;
     private final UserRepository users;
     private final ApplicationEventPublisher events;
+    private final Clock clock;
 
-    public FulfilmentService(OrderRepository orders, UserRepository users, ApplicationEventPublisher events) {
+    /** The queue only shows orders paid within this window: yesterday's leftovers should not clog today's screen. */
+    static final Duration QUEUE_WINDOW = Duration.ofHours(24);
+
+    public FulfilmentService(OrderRepository orders, UserRepository users, ApplicationEventPublisher events, Clock clock) {
         this.orders = orders;
         this.users = users;
         this.events = events;
+        this.clock = clock;
     }
 
     /**
@@ -52,7 +60,7 @@ public class FulfilmentService {
     @Transactional(readOnly = true)
     public List<KitchenOrderDto> queue(AuthUser me, Long requestedBranchId, Set<OrderStatus> statuses) {
         Long branchId = resolveBranch(me, requestedBranchId);
-        return orders.findByBranchAndStatuses(branchId, statuses).stream().map(KitchenOrderDto::from).toList();
+        return orders.findByBranchAndStatuses(branchId, statuses, Instant.now(clock).minus(QUEUE_WINDOW)).stream().map(KitchenOrderDto::from).toList();
     }
 
     /**

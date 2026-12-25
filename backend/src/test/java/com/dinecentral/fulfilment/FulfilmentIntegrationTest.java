@@ -23,6 +23,7 @@ class FulfilmentIntegrationTest extends AbstractIntegrationTest {
 
     @Autowired MockMvc mvc;
     @Autowired ObjectMapper json;
+    @Autowired org.springframework.jdbc.core.simple.JdbcClient jdbc;
 
     private String login(String email) throws Exception {
         String res = mvc.perform(post("/api/auth/login").contentType(MediaType.APPLICATION_JSON)
@@ -116,6 +117,17 @@ class FulfilmentIntegrationTest extends AbstractIntegrationTest {
         mvc.perform(get("/api/kitchen/orders").param("branchId", "2").header("Authorization", manager))
                 .andExpect(status().isOk()).andExpect(jsonPath("$[?(@.id == " + riverside + ")]").isNotEmpty());
         move(manager, "/api/kitchen/orders/" + riverside + "/status", "{\"status\":\"PREPARING\"}", 200);
+    }
+
+    @Test
+    void ordersPaidLongAgoDoNotClogTheQueue() throws Exception {
+        String customer = newCustomer(), kitchen = login("kitchen@dinecentral.local");
+        long old = paidOrder(customer, 1), fresh = paidOrder(customer, 1);
+        jdbc.sql("UPDATE orders SET paid_at = now() - interval '3 days' WHERE id = :id").param("id", old).update();
+
+        mvc.perform(get("/api/kitchen/orders").header("Authorization", kitchen))
+                .andExpect(jsonPath("$[?(@.id == " + old + ")]").isEmpty())
+                .andExpect(jsonPath("$[?(@.id == " + fresh + ")]").isNotEmpty());
     }
 
     @Test
