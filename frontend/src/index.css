@@ -181,3 +181,11 @@ input, select, textarea {
 @media (prefers-reduced-motion: reduce) {
   .cctv-feed::after, .cctv-figure { animation: none; }
 }
+
+/* A page sliding in. Pure CSS: it can never hold the page back. */
+@keyframes page-enter {
+  from { opacity: 0; transform: translateX(24px); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .page-enter { animation: page-enter 0.18s ease-out; }
+}
