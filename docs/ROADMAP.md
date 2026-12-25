@@ -10,7 +10,23 @@ Plain-English plan. Each phase is small on purpose: a few related things, then a
 
 ## Next (recommended order)
 
-### Phase 2.5: Look and feel (the easy, visible wins)
+### Phase 2.5: "Who are you?" gateway and role-based interfaces
+The first screen when the site opens: three big choices, **Customer**, **Restaurant team** (kitchen and counter staff) and **Manager**. Each leads to its own sign-in and its own interface.
+
+**How it behaves:**
+- **Customer:** goes straight into the storefront (no login needed to browse). You log in or sign up only when you order. This is the only door where you can create your own account.
+- **Restaurant team / Manager:** go to a sign-in page for that door. There is no "sign up" here; these accounts are created for people (demo accounts now; the manager adds employees in Phase 5/6).
+- **The server decides who you really are.** The sign-in checks your account's real role. After login you land on the interface for your *real* role. If a customer account tries the manager door, it is refused with a polite message. The door is only a convenience.
+- **Each role gets its own app "shell":** its own navigation and layout. Customer = the storefront. Kitchen = kitchen screen (placeholder now, real in Phase 4). Staff = counter screen (placeholder now). Manager = dashboard (placeholder now). Real features fill these shells in later phases.
+- **Locked on the server too:** kitchen and manager areas have their own protected backend addresses, and tests prove the wrong role gets a 403 (not allowed).
+- **Adds the KITCHEN role** (and a demo kitchen account), so we have all four roles from the start.
+- **Branches for a chain:** every employee account belongs to a branch (a manager can see all branches). This is what makes it a *chain* platform and not a single-restaurant app.
+
+**Two things to keep in mind:**
+- The gateway becomes the first page, so the storefront home moves to its own address (`/store`). All other storefront pages keep their addresses. For your future ClickStream visitor scripts, choosing "Customer" becomes one extra clickable step (a real link with a stable label), which is itself useful funnel data.
+- "Platform for restaurant chains" is accurate: one company, many branches, several roles. It is not a multi-company (SaaS) product, so in an interview call it a "multi-branch restaurant chain platform" and don't claim more.
+
+### Phase 2.6: Look and feel (the easy, visible wins)
 Small, mostly frontend. Good for motivation and nothing here is conceptually hard.
 - **Veg / non-veg switch** on the menu: All, Veg only, Non-veg only. (We already store a "vegetarian" flag on every dish, so this is mostly a button plus a filter.) Your choice is remembered.
 - **Dark and light mode** switch. Starts with whatever your computer uses; your choice is remembered.
@@ -28,12 +44,12 @@ Type "something spicy and tangy", "chatpata" or "sugar rush", and get dishes tha
 - Honest limitation: small models understand "spicy" and "sugar rush" well, but a Hindi slang word like "chatpata" written in English letters may confuse them. Fix: give each dish a few **taste tags** (spicy, tangy, sweet, creamy, comfort, light...) and add a tiny synonym list (chatpata becomes spicy + tangy). "Embeddings plus a safety net" is also a better interview story than "embeddings solve everything".
 - Needs: the database image is swapped for one that includes pgvector (same Postgres, plus the extension); a taste-tags column on dishes.
 
-### Phase 4: Roles and the kitchen (live)
-- **Four roles:** CUSTOMER, KITCHEN (cooks), STAFF (front-of-house workers), MANAGER.
-  - **KITCHEN:** can see and use the kitchen display screen only (plus clock in/out later).
-  - **STAFF:** counter work, such as handing over ready orders, plus clock in/out later.
-  - **MANAGER:** everything, plus the dashboard later.
-  - **CUSTOMER:** the storefront and their own orders.
+### Phase 4: The live kitchen
+(The four roles and their separate interfaces already exist from Phase 2.5; here the kitchen and counter screens become real.)
+- **KITCHEN:** sees only the kitchen display screen (plus clock in/out later).
+- **STAFF:** counter work, such as handing over ready orders, plus clock in/out later.
+- **MANAGER:** everything, plus the dashboard later.
+- **Branch-aware:** a kitchen screen only shows orders for its own branch.
 - **Kitchen display screen:** new paid orders pop up live; cooks tap "Preparing" and "Ready".
 - **Live order tracking** for customers: the order page updates by itself when the kitchen changes the status.
 - **How it updates live:** we'll compare two techniques (SSE and WebSocket) in plain terms first. My recommendation is SSE, the simpler one-way "server tells the page" channel.
@@ -48,8 +64,9 @@ Attendance, employees, sales, and branch views (two branches already exist).
 ### Phase 7 (stretch): Simulated CCTV, multi-branch polish, going online (deployment)
 
 ## Why this order
+- **Roles first (2.5).** The gateway and the role-based shells are the backbone of the "full platform" pitch, and every later feature (kitchen, staff time, dashboard) simply plugs into a shell that already exists.
 - **Customer side first, then the restaurant's back office.** The storefront (looks, photos, smart search) is finished before the staff features. That is also the better moment to connect your ClickStream Analytics project: its data about searches and clicks will be much more interesting once mood search exists.
-- **Easy wins before the hard concepts.** Phase 2.5 gives quick visible progress; Phase 3 and Phase 4 are the two heavy ideas, and each gets its own lesson first.
+- **Easy wins before the hard concepts.** Phase 2.6 gives quick visible progress; Phase 3 and Phase 4 are the two heavy ideas, and each gets its own lesson first.
 - You can swap Phase 3 and Phase 4 if you would rather have the kitchen screen first. Nothing depends on the other.
 
 ## Everything stays free
@@ -57,4 +74,4 @@ Free pieces only: pgvector (free), the small embedding model (free, runs locally
 
 ## Decisions made
 - **Photos:** placeholder art first. Thumbnails and the big dish view get built now; real photos are swapped in later by replacing files (stored in the project, resized, not hot-linked).
-- **Roles:** four roles. CUSTOMER, KITCHEN (cooks, kitchen screen only), STAFF (counter / front-of-house), MANAGER.
+- **Roles:** four roles, with a "Who are you?" gateway as the first screen (Phase 2.5). CUSTOMER, KITCHEN (cooks, kitchen screen only), STAFF (counter / front-of-house), MANAGER.

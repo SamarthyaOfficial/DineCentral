@@ -118,9 +118,10 @@ Full plain-English plan in [`docs/ROADMAP.md`](docs/ROADMAP.md).
 - [x] **Phase 0**: skeleton, Docker Compose, hello endpoint
 - [x] **Phase 1**: storefront MVP (menu, search, cart, seed data)
 - [x] **Phase 2**: auth (JWT, roles), orders, Stripe test checkout
-- [ ] Phase 2.5: look and feel (veg/non-veg filter, dark mode, 3D-style cards, page transitions, dish photos)
+- [ ] Phase 2.5: "Who are you?" gateway + role-based interfaces (customer, kitchen, staff, manager)
+- [ ] Phase 2.6: look and feel (veg/non-veg filter, dark mode, 3D-style cards, page transitions, dish photos)
 - [ ] Phase 3: smart "mood" search (embeddings + pgvector)
-- [ ] Phase 4: roles (customer, kitchen, staff, manager) + live kitchen display + live order tracking
+- [ ] Phase 4: live kitchen display + live order tracking
 - [ ] Phase 5: staff clock in/out, shifts, employee profiles
 - [ ] Phase 6: manager dashboard
 - [ ] Phase 7 (stretch): simulated CCTV, multi-branch polish, deployment
