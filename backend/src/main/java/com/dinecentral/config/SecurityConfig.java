@@ -56,6 +56,9 @@ public class SecurityConfig {
                         .requestMatchers("/api/rider/**").hasRole("RIDER")
                         // Kitchen and counter staff use the time clock and see their own shifts (managers have no single branch to clock in at).
                         .requestMatchers("/api/me/clock/**", "/api/me/shifts").hasAnyRole("KITCHEN", "STAFF")
+                        // The website's own pages and files (served by this app in production, see SpaConfig).
+                        // GET only, and never anything under /api, /ws or /actuator.
+                        .requestMatchers(request -> "GET".equals(request.getMethod()) && isWebsitePath(request.getRequestURI())).permitAll()
                         // DENY BY DEFAULT: everything else needs a valid login. Forgetting to
                         // list a new endpoint fails safe (locked), not open.
                         .anyRequest().authenticated())
@@ -67,6 +70,10 @@ public class SecurityConfig {
                 // Our filter must run before Spring's default login filter.
                 .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class);
         return http.build();
+    }
+
+    private static boolean isWebsitePath(String path) {
+        return !path.startsWith("/api") && !path.startsWith("/ws") && !path.startsWith("/actuator") && !path.contains("..") && !path.contains(";");
     }
 
     private static void writeProblem(HttpServletResponse res, int status, String detail) throws java.io.IOException {

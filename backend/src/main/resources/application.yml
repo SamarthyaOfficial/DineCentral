@@ -22,7 +22,8 @@ app:
     secret: ${JWT_SECRET:dev-only-secret-change-me-please-0123456789}
     expiration-minutes: ${JWT_EXPIRATION_MINUTES:60}
   # Where the browser app lives; used to build the payment success/cancel redirect URLs.
-  frontend-url: ${FRONTEND_URL:http://localhost:5173}
+  # On Render, RENDER_EXTERNAL_URL is the site's own public address.
+  frontend-url: ${FRONTEND_URL:${RENDER_EXTERNAL_URL:http://localhost:5173}}
   payments:
     # "mock" (default, no account needed) or "stripe" (needs STRIPE_SECRET_KEY=sk_test_...)
     provider: ${PAYMENT_PROVIDER:mock}
@@ -53,7 +54,10 @@ app:
   demo-password: ${APP_DEMO_PASSWORD:Password123!}
 
 server:
-  port: 8080
+  port: ${PORT:8080}            # hosts such as Render choose the port
+  forward-headers-strategy: framework # behind the host's HTTPS proxy
+  compression:
+    enabled: true
 
 management:
   endpoints:
