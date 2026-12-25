@@ -37,7 +37,7 @@ Small, mostly frontend. Good for motivation and nothing here is conceptually har
 - **Page transitions:** pages fade or slide in as you move around. Uses a small animation library (Motion). It will respect the "reduce motion" setting for people who get dizzy from animations.
 - **Dish photos:** a small photo on each card, and when you click a dish, a bigger photo with the full description. See "Open decision: photos" below.
 
-### Phase 3: Smart "mood" search
+### Phase 3 (DONE): Smart "mood" search
 Type "something spicy and tangy", "chatpata" or "sugar rush", and get dishes that *match the feeling*, not just the exact words. This is the most interesting technical piece, so it gets its own phase and a proper explanation first.
 
 **How it works, in plain English:** a small AI model turns any piece of text into a list of numbers that acts like a **location on a map of meanings**. Words that mean similar things land close together ("spicy" is near "fiery" and "hot"; "dessert" is near "sweet"). We turn every dish's description into a point on that map once and store it. When you type a mood, we turn *that* into a point too, and ask the database "which dishes are closest?". That database feature is a **vector database**; we use the **pgvector** add-on for PostgreSQL, so we do not need a new service. Ordinary word search stays as a backup.

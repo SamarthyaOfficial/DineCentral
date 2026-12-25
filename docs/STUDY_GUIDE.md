@@ -2,7 +2,7 @@
 
 How to use this: read one section at a time. After each one, close the page and try to say it out loud in your own words, in 2 or 3 sentences. If you get stuck, that is the exact spot to tell me about. Nobody is grading you.
 
-This covers what we've built so far: the menu, logging in, ordering and paying, the role-based front door, and the look and feel.
+This covers what we've built so far: the menu, logging in, ordering and paying, the role-based front door, the look and feel, and mood search.
 
 ---
 
@@ -195,6 +195,34 @@ When I added "kitchen and counter staff must belong to a branch" to the database
 
 ---
 
-## 12. What we will not do until you're ready
+## 12. Mood search: the "map of meanings" (Phase 3)
+
+**What you can do now:** type "spicy", "sugar rush", "chatpata" or "something to cool me down" and get dishes that fit the *feeling*, even if those words never appear in the dish description. Each result says why it matched ("Matched: spicy, tangy").
+
+**The idea, as a story.** Picture a huge map of a city, but the city is made of *meanings*. "Spicy", "fiery" and "hot sauce" live in one neighbourhood. "Dessert", "sweet" and "sugar rush" live in another. A small AI model is the mapmaker: give it any phrase and it tells you the phrase's address, written as a list of numbers (its coordinates). That list of coordinates is called an **embedding**.
+
+**What happens, step by step:**
+1. **Ahead of time (when the backend starts):** the mapmaker gives every dish an address, based on its name, description and taste words. We save those addresses in the database. (If a dish's text changes, only that dish is redone.)
+2. **When you search:** the mapmaker gives *your words* an address.
+3. **The database finds the nearest dishes** to that address. A database that can do "who lives closest?" is a **vector database**. Ours is normal Postgres plus a free add-on called **pgvector**.
+4. We combine "how close" with "how many taste tags match", and show the best dishes with the reasons.
+
+**Why not just search for words?** Plain word search for "spicy" misses a dish described as "fiery". Meaning search finds it. But plain word search is better when you know the dish's name, so both modes exist (Smart and Exact words).
+
+**The honest weak spots (say these yourself in an interview):**
+- The small model is trained mostly on English. "Chatpata" typed in English letters is nearly meaningless to it. So we keep a short **dictionary** that translates slang into taste words first ("chatpata" means spicy and tangy). It is a safety net, not magic.
+- Every dish also has plain **taste tags** (spicy, creamy, crispy...). A dish with a matching tag always gets found, even if the map puts it a little far away. We found this the hard way: "creamy and cheesy" was missing the Quattro Formaggi pizza until we added the tag lookup next to the map lookup. Mixing both is called **hybrid search**.
+- We drop weak matches, otherwise searching "spicy" ends with random dishes at the bottom of the list. The cut-off numbers were chosen by looking at real results, and they are easy to change.
+- The model is small (about 25 MB). A bigger one understands more but needs more computer power. It runs inside our own backend: free, private, and no internet needed.
+
+**Two real problems we hit:**
+1. **A clash on Windows 11.** Windows already has its own copy of the AI runtime library, and loading a newer copy next to it crashed with "DLL initialization failed". We fixed it by choosing the same library generation Windows uses. The same pick works on Linux (Docker).
+2. **Test database in a different timezone name.** Your computer says its timezone is "Asia/Calcutta" (an old name). A newer database image refused that name. We made tests always run in UTC, which behaves the same everywhere.
+
+**Say it back:** "I type 'sugar rush'. In your own words, how does the website end up showing Chocolate Lava Cake?"
+
+---
+
+## 13. What we will not do until you're ready
 
 No more code walk-throughs and no more quizzes. When you feel comfortable with these sections, we can build a short "interview answers" file together, in your words, one topic at a time.

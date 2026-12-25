@@ -2,9 +2,9 @@
 
 A restaurant operations platform for **customers** (menu, cart, checkout, live order tracking), **staff** (clock in/out, kitchen display) and **managers** (attendance, sales, branches).
 
-> Status: **Phase 2.6**: a "Who are you?" front door with role-based interfaces, dark/light mode, veg filter, dish art, plus: browse and search the menu, sign up / log in (JWT, roles), place orders priced by the server, pay (Stripe test mode or a built-in mock) and see order history. Features arrive phase by phase (see [Roadmap](#roadmap)).
+> Status: **Phase 3**: smart mood search ("spicy", "sugar rush", "chatpata"), plus: a "Who are you?" front door with role-based interfaces, dark/light mode, veg filter, dish art, plus: browse and search the menu, sign up / log in (JWT, roles), place orders priced by the server, pay (Stripe test mode or a built-in mock) and see order history. Features arrive phase by phase (see [Roadmap](#roadmap)).
 
-**Stack:** Java 21 · Spring Boot 3 · Spring Data JPA · Flyway · PostgreSQL · React · Vite · TypeScript · Tailwind · Docker Compose
+**Stack:** Java 21 · Spring Boot 3 · Spring Data JPA · Flyway · PostgreSQL + pgvector · local embedding model (ONNX) · React · Vite · TypeScript · Tailwind · Docker Compose
 
 ## Quick start
 
@@ -69,6 +69,7 @@ Public: menu and branches. Everything else requires `Authorization: Bearer <toke
 | `GET /api/categories` | All categories, in display order |
 | `GET /api/menu-items?category=pizza&q=chicken&diet=veg` | Available items; all filters optional (`diet` = `veg` or `nonveg`) |
 | `GET /api/menu-items/{id}` | One item, or `404` |
+| `GET /api/search/mood?q=sugar rush&diet=veg&limit=8` | Smart search by mood/taste: dishes with a score and the taste tags that matched |
 | `GET /api/branches` | The restaurant branches |
 | `POST /api/auth/register` | Create a CUSTOMER account, returns a token |
 | `POST /api/auth/login` | Returns a token |
@@ -78,6 +79,12 @@ Public: menu and branches. Everything else requires `Authorization: Bearer <toke
 | `POST /api/orders/{id}/confirm-payment` | Verify payment with the provider and mark the order paid |
 | `GET /api/orders`, `GET /api/orders/{id}` | Your own orders only |
 | `GET /api/kitchen/overview`, `/api/counter/overview`, `/api/manager/overview` | Role-locked placeholders (kitchen, counter staff, manager; managers may enter all) |
+
+## Smart (mood) search
+
+Type a feeling instead of a dish name: *spicy*, *sugar rush*, *refreshing*, *comfort food*, or even *chatpata*. A small AI model that runs **inside the backend** (no keys, no internet, no cost) places every dish on a "map of meanings"; your words are placed on the same map and the nearest dishes win. Results show why they matched. Exact-word search is still available on the search page. How it works and its limits: `docs/decisions/0011-mood-search-embeddings-pgvector.md`.
+
+The database image is built from `db/Dockerfile` (Postgres 16 + the pgvector extension), so the first `docker compose up --build` also compiles pgvector (about a minute). The first backend start embeds the 36 dishes in a few seconds.
 
 ## Running without Docker for the backend (faster dev loop)
 
@@ -89,7 +96,7 @@ cd backend && mvn spring-boot:run # backend on your machine (needs JDK 21+)
 ## Tests
 
 ```bash
-cd backend && mvn test            # JUnit 5 + Mockito + Testcontainers (integration tests need Docker running)
+cd backend && mvn test            # JUnit 5 + Mockito + Testcontainers (integration tests need Docker running; first run pulls the pgvector/pgvector:pg16 test image)
 cd frontend && npm test           # Vitest: cart logic, tracking, Analytics, ProtectedRoute, safeNext
 cd frontend && npm run build      # type-checks (tsc) then builds
 cd frontend && npm run lint       # oxlint
@@ -122,7 +129,7 @@ Full plain-English plan in [`docs/ROADMAP.md`](docs/ROADMAP.md).
 - [x] **Phase 2**: auth (JWT, roles), orders, Stripe test checkout
 - [x] **Phase 2.5**: "Who are you?" gateway + role-based interfaces (customer, kitchen, staff, manager)
 - [x] **Phase 2.6**: look and feel (veg/non-veg filter, dark mode, 3D-style cards, page transitions, dish photos)
-- [ ] Phase 3: smart "mood" search (embeddings + pgvector)
+- [x] **Phase 3**: smart "mood" search (embeddings + pgvector)
 - [ ] Phase 4: live kitchen display + live order tracking
 - [ ] Phase 5: staff clock in/out, shifts, employee profiles
 - [ ] Phase 6: manager dashboard
