@@ -1,0 +1,58 @@
+import { Link } from 'react-router-dom'
+import { useAuth } from '../auth/AuthProvider'
+import { homeFor, roleLabel } from '../lib/roles'
+
+interface Door {
+  id: string
+  to: string
+  emoji: string
+  title: string
+  text: string
+}
+
+const DOORS: Door[] = [
+  { id: 'role-customer', to: '/store', emoji: '🛒', title: 'Customer', text: 'Browse the menu, order and track your food.' },
+  { id: 'role-team', to: '/team/login', emoji: '👩‍🍳', title: 'Restaurant team', text: 'Kitchen and counter staff sign in here.' },
+  { id: 'role-manager', to: '/manager/login', emoji: '📊', title: 'Manager', text: 'Branches, staff, attendance and sales.' },
+]
+
+/**
+ * The first screen. The three doors are plain links. Choosing a door only picks WHICH sign-in
+ * page to show; the server decides what the account is really allowed to do.
+ */
+export default function GatewayPage() {
+  const { user, signOut } = useAuth()
+
+  return (
+    <main id="main" className="mx-auto flex min-h-screen max-w-4xl flex-col justify-center p-6">
+      <p className="text-center text-4xl">🍽️</p>
+      <h1 className="mt-2 text-center text-4xl font-bold">DineCentral</h1>
+      <p className="mt-2 text-center text-gray-600">One platform for every branch of the restaurant.</p>
+
+      {user && (
+        <p id="welcome-back" className="card-3d mx-auto mt-6 rounded-lg border border-gray-200 p-3 text-center text-sm">
+          Signed in as <strong>{user.fullName}</strong> ({roleLabel(user.role)}).{' '}
+          <Link to={homeFor(user.role)} id="continue-link" data-track="role-continue" className="text-orange-700 underline">
+            Continue
+          </Link>{' '}
+          or{' '}
+          <button type="button" onClick={signOut} className="text-orange-700 underline">sign out</button>
+        </p>
+      )}
+
+      <h2 className="mt-10 text-center text-2xl font-semibold">Who are you?</h2>
+      <ul className="mt-6 grid gap-4 sm:grid-cols-3">
+        {DOORS.map((d) => (
+          <li key={d.id}>
+            <Link to={d.to} id={d.id} data-track={d.id}
+              className="card-3d block h-full rounded-xl border border-gray-200 p-6 text-center hover:bg-orange-50">
+              <span aria-hidden="true" className="text-4xl">{d.emoji}</span>
+              <span className="mt-3 block text-lg font-semibold">{d.title}</span>
+              <span className="mt-1 block text-sm text-gray-600">{d.text}</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </main>
+  )
+}

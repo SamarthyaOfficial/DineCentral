@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { cleanup, render, screen } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { AuthProvider } from '../auth/AuthProvider'
@@ -21,7 +21,10 @@ function renderAt(path: string) {
 
 describe('<ProtectedRoute />', () => {
   beforeEach(() => localStorage.clear())
-  afterEach(() => localStorage.clear())
+  afterEach(() => {
+    cleanup() // remove what the test rendered so tests can't see each other's leftovers
+    localStorage.clear()
+  })
 
   it('redirects anonymous visitors to the login page', () => {
     renderAt('/orders')

@@ -25,13 +25,14 @@ export interface Branch {
 }
 
 // ---- Phase 2: auth, orders, payments (mirror the backend DTOs) ----
-export type Role = 'CUSTOMER' | 'STAFF' | 'MANAGER' // a union of exact string values
+export type Role = 'CUSTOMER' | 'KITCHEN' | 'STAFF' | 'MANAGER' // a union of exact string values
 
 export interface User {
   id: number
   email: string
   fullName: string
   role: Role
+  branchId: number | null // which branch an employee works at; null for customers and managers
 }
 
 export interface AuthResponse {
@@ -59,6 +60,13 @@ export interface Order {
   createdAt: string // ISO timestamp
   paidAt: string | null
   items: OrderLine[]
+}
+
+// The placeholder overview each role-locked area returns (real screens come in later phases).
+export interface AreaOverview {
+  area: string
+  message: string
+  branchId: number | null
 }
 
 export interface CheckoutResponse {

@@ -3,12 +3,17 @@ import { AuthProvider } from './auth/AuthProvider'
 import { CartProvider } from './cart/CartProvider'
 import Analytics from './components/Analytics'
 import Layout from './components/Layout'
+import PlainLayout from './components/PlainLayout'
 import ProtectedRoute from './components/ProtectedRoute'
+import RoleRoute from './components/RoleRoute'
+import WorkspaceShell from './components/WorkspaceShell'
 import BranchesPage from './pages/BranchesPage'
 import CartPage from './pages/CartPage'
 import CheckoutCancelledPage from './pages/CheckoutCancelledPage'
 import CheckoutPage from './pages/CheckoutPage'
 import CheckoutSuccessPage from './pages/CheckoutSuccessPage'
+import DoorLoginPage from './pages/DoorLoginPage'
+import GatewayPage from './pages/GatewayPage'
 import HomePage from './pages/HomePage'
 import ItemPage from './pages/ItemPage'
 import LoginPage from './pages/LoginPage'
@@ -18,36 +23,75 @@ import OrderDetailPage from './pages/OrderDetailPage'
 import OrdersPage from './pages/OrdersPage'
 import RegisterPage from './pages/RegisterPage'
 import SearchPage from './pages/SearchPage'
+import WorkspaceHome from './pages/workspace/WorkspaceHome'
 
 export default function App() {
   return (
     <AuthProvider>
-    <CartProvider>
-      {/* Does nothing unless VITE_CLICKSTREAM_URL is set */}
-      <Analytics />
-      <Routes>
-        <Route element={<Layout />}>
-          <Route path="/" element={<HomePage />} />
-          <Route path="/menu" element={<MenuPage />} />
-          <Route path="/category/:slug" element={<MenuPage />} />
-          <Route path="/search" element={<SearchPage />} />
-          <Route path="/items/:id" element={<ItemPage />} />
-          <Route path="/cart" element={<CartPage />} />
-          <Route path="/login" element={<LoginPage />} />
-          <Route path="/register" element={<RegisterPage />} />
-          {/* Everything below requires a logged-in user */}
-          <Route element={<ProtectedRoute />}>
-            <Route path="/checkout" element={<CheckoutPage />} />
-            <Route path="/checkout/success" element={<CheckoutSuccessPage />} />
-            <Route path="/checkout/cancelled" element={<CheckoutCancelledPage />} />
-            <Route path="/orders" element={<OrdersPage />} />
-            <Route path="/orders/:id" element={<OrderDetailPage />} />
+      <CartProvider>
+        {/* Does nothing unless VITE_CLICKSTREAM_URL is set */}
+        <Analytics />
+        <Routes>
+          {/* The "Who are you?" first screen */}
+          <Route path="/" element={<GatewayPage />} />
+
+          {/* Sign-in pages for the team and manager doors */}
+          <Route element={<PlainLayout />}>
+            <Route path="/team/login" element={<DoorLoginPage door="team" />} />
+            <Route path="/manager/login" element={<DoorLoginPage door="manager" />} />
           </Route>
-          <Route path="/branches" element={<BranchesPage />} />
-          <Route path="*" element={<NotFoundPage />} />
-        </Route>
-      </Routes>
-    </CartProvider>
+
+          {/* Role areas. RoleRoute decides what to SHOW; the backend enforces the real lock. */}
+          <Route element={<RoleRoute allowed={['KITCHEN', 'MANAGER']} />}>
+            <Route element={<WorkspaceShell title="Kitchen" nav={[{ to: '/kitchen', label: 'Kitchen display' }]} />}>
+              <Route path="/kitchen" element={<WorkspaceHome area="kitchen" />} />
+            </Route>
+          </Route>
+          <Route element={<RoleRoute allowed={['STAFF', 'MANAGER']} />}>
+            <Route element={<WorkspaceShell title="Counter" nav={[{ to: '/counter', label: 'Counter' }]} />}>
+              <Route path="/counter" element={<WorkspaceHome area="counter" />} />
+            </Route>
+          </Route>
+          <Route element={<RoleRoute allowed={['MANAGER']} />}>
+            <Route
+              element={
+                <WorkspaceShell
+                  title="Manager"
+                  nav={[
+                    { to: '/manager', label: 'Dashboard' },
+                    { to: '/kitchen', label: 'Kitchen' },
+                    { to: '/counter', label: 'Counter' },
+                  ]}
+                />
+              }
+            >
+              <Route path="/manager" element={<WorkspaceHome area="manager" />} />
+            </Route>
+          </Route>
+
+          {/* The customer storefront */}
+          <Route element={<Layout />}>
+            <Route path="/store" element={<HomePage />} />
+            <Route path="/menu" element={<MenuPage />} />
+            <Route path="/category/:slug" element={<MenuPage />} />
+            <Route path="/search" element={<SearchPage />} />
+            <Route path="/items/:id" element={<ItemPage />} />
+            <Route path="/cart" element={<CartPage />} />
+            <Route path="/login" element={<LoginPage />} />
+            <Route path="/register" element={<RegisterPage />} />
+            {/* Everything below requires a logged-in user */}
+            <Route element={<ProtectedRoute />}>
+              <Route path="/checkout" element={<CheckoutPage />} />
+              <Route path="/checkout/success" element={<CheckoutSuccessPage />} />
+              <Route path="/checkout/cancelled" element={<CheckoutCancelledPage />} />
+              <Route path="/orders" element={<OrdersPage />} />
+              <Route path="/orders/:id" element={<OrderDetailPage />} />
+            </Route>
+            <Route path="/branches" element={<BranchesPage />} />
+            <Route path="*" element={<NotFoundPage />} />
+          </Route>
+        </Routes>
+      </CartProvider>
     </AuthProvider>
   )
 }

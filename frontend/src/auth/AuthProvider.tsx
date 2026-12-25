@@ -1,11 +1,13 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import * as api from '../lib/api'
 import { clearSession, loadSession, saveSession, type Session } from '../lib/authStore'
-import type { User } from '../lib/types'
+import { wrongDoorMessage } from '../lib/roles'
+import type { Role, User } from '../lib/types'
 
 interface AuthApi {
   user: User | null
-  signIn: (email: string, password: string) => Promise<void>
+  /** Logs in and returns the user. If `allowedRoles` is given and the account's REAL role is not in it, nothing is saved and an error is thrown. */
+  signIn: (email: string, password: string, allowedRoles?: Role[]) => Promise<User>
   signUp: (email: string, password: string, fullName: string) => Promise<void>
   signOut: () => void
 }
@@ -27,9 +29,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, [])
 
-  const signIn = useCallback(async (email: string, password: string) => {
+  const signIn = useCallback(async (email: string, password: string, allowedRoles?: Role[]) => {
     const res = await api.login(email, password)
+    // The door is only a hint: the server told us the real role, and we check it BEFORE keeping the session.
+    if (allowedRoles && !allowedRoles.includes(res.user.role)) {
+      throw new Error(wrongDoorMessage(res.user.role))
+    }
     saveSession({ token: res.token, user: res.user })
+    return res.user
   }, [])
 
   const signUp = useCallback(async (email: string, password: string, fullName: string) => {

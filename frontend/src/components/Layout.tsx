@@ -9,7 +9,7 @@ export default function Layout() {
   const { user, signOut } = useAuth()
   const { pathname } = useLocation()
   // The home page has its own large search bar, so we don't show two on one page.
-  const showHeaderSearch = pathname !== '/'
+  const showHeaderSearch = pathname !== '/store'
 
   return (
     <div className="min-h-screen">
@@ -18,7 +18,7 @@ export default function Layout() {
       </a>
       <header className="border-b border-gray-200">
         <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-4 p-4">
-          <Link to="/" id="nav-home" data-track="nav-home" className="text-xl font-bold text-orange-700">
+          <Link to="/store" id="nav-home" data-track="nav-home" className="text-xl font-bold text-orange-700">
             🍽️ DineCentral
           </Link>
           <nav aria-label="Main" className="flex items-center gap-4 text-sm">
@@ -27,6 +27,9 @@ export default function Layout() {
             </Link>
             <Link to="/branches" id="nav-branches" data-track="nav-branches" className="hover:underline">
               Branches
+            </Link>
+            <Link to="/" id="nav-start" data-track="nav-start" className="hover:underline">
+              Start page
             </Link>
           </nav>
           {showHeaderSearch && (

@@ -14,7 +14,7 @@ export default function LoginPage() {
       title="Log in"
       submitLabel="Log in"
       onSubmit={async ({ email, password }) => {
-        await signIn(email, password)
+        await signIn(email, password, ['CUSTOMER']) // staff and managers use their own entrances
         navigate(next, { replace: true })
       }}
       footer={

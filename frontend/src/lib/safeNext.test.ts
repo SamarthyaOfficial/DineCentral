@@ -8,14 +8,15 @@ describe('safeNext (open-redirect protection)', () => {
   })
 
   it('falls back when missing', () => {
-    expect(safeNext(null)).toBe('/')
-    expect(safeNext('')).toBe('/')
+    expect(safeNext(null)).toBe('/store')
+    expect(safeNext('')).toBe('/store')
+    expect(safeNext(null, '/kitchen')).toBe('/kitchen')
   })
 
   it.each(['https://evil.example', '//evil.example', '/\\evil.example', 'javascript:alert(1)', 'evil.example'])(
     'rejects %s',
     (bad) => {
-      expect(safeNext(bad)).toBe('/')
+      expect(safeNext(bad)).toBe('/store')
     },
   )
 })

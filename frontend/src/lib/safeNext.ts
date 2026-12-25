@@ -4,7 +4,7 @@
  * So we only accept same-site paths: must start with a single "/" (not "//", which browsers treat
  * as "another host"), and must not contain backslashes or a scheme.
  */
-export function safeNext(next: string | null, fallback = '/'): string {
+export function safeNext(next: string | null, fallback = '/store'): string {
   if (!next) return fallback
   if (!next.startsWith('/') || next.startsWith('//') || next.includes('\\')) return fallback
   return next

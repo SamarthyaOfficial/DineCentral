@@ -1,5 +1,6 @@
 import { clearSession, getToken } from './authStore'
 import type {
+  AreaOverview,
   AuthResponse,
   Branch,
   Category,
@@ -83,6 +84,10 @@ export const login = (email: string, password: string) =>
   request<AuthResponse>('POST', '/api/auth/login', { email, password })
 
 export const fetchMe = () => request<User>('GET', '/api/auth/me')
+
+// ---- role-locked areas (the SERVER decides who may call these) ----
+export const fetchOverview = (area: 'kitchen' | 'counter' | 'manager') =>
+  request<AreaOverview>('GET', `/api/${area}/overview`)
 
 // ---- orders (login required) ----
 export const createOrder = (payload: CreateOrderPayload) => request<Order>('POST', '/api/orders', payload)
