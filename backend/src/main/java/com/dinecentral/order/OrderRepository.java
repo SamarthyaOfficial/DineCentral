@@ -1,5 +1,6 @@
 package com.dinecentral.order;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -18,6 +19,19 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
             order by o.createdAt desc
             """)
     List<Order> findAllByUserId(@Param("userId") Long userId);
+
+    /** The kitchen/counter queue: one branch, certain statuses, oldest paid order first. */
+    @Query("""
+            select distinct o from Order o
+            join fetch o.branch
+            left join fetch o.items
+            where o.branch.id = :branchId and o.status in :statuses
+            order by o.paidAt asc, o.id asc
+            """)
+    List<Order> findByBranchAndStatuses(@Param("branchId") Long branchId, @Param("statuses") Collection<OrderStatus> statuses);
+
+    @Query("select o from Order o join fetch o.branch left join fetch o.items where o.id = :id")
+    Optional<Order> findWithDetailsById(@Param("id") Long id);
 
     @Query("""
             select o from Order o

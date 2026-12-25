@@ -36,6 +36,9 @@ public class SecurityConfig {
                 // STATELESS: the server keeps no session; every request proves itself via the JWT.
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
+                        // Streaming (SSE) responses re-enter the filter chain when they finish (ASYNC dispatch) and
+                        // on errors. The ORIGINAL request was already authorised, so let those follow-ups through.
+                        .dispatcherTypeMatchers(jakarta.servlet.DispatcherType.ASYNC, jakarta.servlet.DispatcherType.ERROR).permitAll()
                         // Public: browsing the menu, signing up/in, docs, health.
                         .requestMatchers("/api/auth/register", "/api/auth/login").permitAll()
                         .requestMatchers(HttpMethod.GET,

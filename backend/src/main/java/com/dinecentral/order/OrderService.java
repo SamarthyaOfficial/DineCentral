@@ -20,6 +20,7 @@ import java.util.Map;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -42,11 +43,12 @@ public class OrderService {
     private final PaymentGateway payments;
     private final Clock clock;
     private final TransactionTemplate tx;
+    private final ApplicationEventPublisher events;
     private final String frontendUrl;
 
     public OrderService(OrderRepository orders, MenuItemRepository menuItems, BranchRepository branches,
                         UserRepository users, PaymentGateway payments, Clock clock,
-                        TransactionTemplate tx, @Value("${app.frontend-url}") String frontendUrl) {
+                        TransactionTemplate tx, ApplicationEventPublisher events, @Value("${app.frontend-url}") String frontendUrl) {
         this.orders = orders;
         this.menuItems = menuItems;
         this.branches = branches;
@@ -54,6 +56,7 @@ public class OrderService {
         this.payments = payments;
         this.clock = clock;
         this.tx = tx;
+        this.events = events;
         this.frontendUrl = frontendUrl.replaceAll("/+$", "");
     }
 
@@ -153,6 +156,8 @@ public class OrderService {
             throw new BusinessRuleException("Payment has not been completed");
         }
         order.markPaid(Instant.now(clock)); // @Version guards against two simultaneous confirms
+        // Tell the live screens (kitchen display, customer tracking). Delivered only AFTER this transaction commits.
+        events.publishEvent(new OrderChangedEvent(order.getId(), order.getBranch().getId(), userId, OrderStatus.PAID));
         return OrderDto.from(order);
     }
 

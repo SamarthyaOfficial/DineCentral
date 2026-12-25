@@ -26,6 +26,7 @@ import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.BeanUtils;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.transaction.support.TransactionCallback;
@@ -40,6 +41,7 @@ class OrderServiceTest {
     private final UserRepository users = mock(UserRepository.class);
     private final PaymentGateway gateway = mock(PaymentGateway.class);
     private final TransactionTemplate tx = mock(TransactionTemplate.class);
+    private final ApplicationEventPublisher events = mock(ApplicationEventPublisher.class);
     private final Clock clock = Clock.fixed(Instant.parse("2026-01-01T12:00:00Z"), ZoneOffset.UTC);
 
     private OrderService service;
@@ -48,7 +50,7 @@ class OrderServiceTest {
 
     @BeforeEach
     void setUp() {
-        service = new OrderService(orders, menuItems, branches, users, gateway, clock, tx, "http://localhost:5173/");
+        service = new OrderService(orders, menuItems, branches, users, gateway, clock, tx, events, "http://localhost:5173/");
         ReflectionTestUtils.setField(branch, "id", 1L);
         when(branches.findById(1L)).thenReturn(Optional.of(branch));
         when(orders.save(any(Order.class))).thenAnswer(inv -> inv.getArgument(0));
@@ -129,6 +131,7 @@ class OrderServiceTest {
 
         assertThat(dto.status()).isEqualTo("PAID");
         assertThat(o.getPaidAt()).isNotNull();
+        verify(events).publishEvent(any(com.dinecentral.order.OrderChangedEvent.class)); // live screens are told
     }
 
     @Test
