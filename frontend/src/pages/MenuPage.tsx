@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { Link, useParams } from 'react-router-dom'
+import CategoryImage from '../components/CategoryImage'
 import DietToggle from '../components/DietToggle'
 import ItemGrid from '../components/ItemGrid'
 import StatusMessage from '../components/StatusMessage'
@@ -27,22 +28,33 @@ export default function MenuPage() {
 
   return (
     <div>
-      <h1 className="text-2xl font-bold">{current ? `${current.emoji} ${current.name}` : 'Full menu'}</h1>
+      <h1 className="flex items-center gap-3 text-2xl font-bold">
+        {current && <CategoryImage slug={current.slug} size={48} />}
+        {current ? current.name : 'Full menu'}
+      </h1>
 
       <nav aria-label="Categories" className="mt-3 flex flex-wrap gap-2">
         <Link to="/menu" data-track="category-filter" className={pill(!slug)}>
           All
         </Link>
-        {categories.data?.map((c) => (
-          <Link
-            key={c.id}
-            to={`/category/${c.slug}`}
-            data-track="category-filter"
-            className={pill(c.slug === slug)}
-          >
-            {c.name}
-          </Link>
-        ))}
+        {categories.data?.map((c) => {
+          const active = c.slug === slug
+          return (
+            // Clicking the selected category again clears it and shows the full menu.
+            <Link
+              key={c.id}
+              to={active ? '/menu' : `/category/${c.slug}`}
+              data-track="category-filter"
+              aria-current={active ? 'page' : undefined}
+              title={active ? `Clear ${c.name} filter` : undefined}
+              className={pill(active)}
+            >
+              {c.name}
+              {active && <span aria-hidden="true"> ✕</span>}
+              {active && <span className="sr-only"> (selected, click to clear)</span>}
+            </Link>
+          )
+        })}
       </nav>
 
       <div className="mt-3">

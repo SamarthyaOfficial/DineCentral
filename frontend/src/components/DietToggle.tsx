@@ -33,11 +33,18 @@ export default function DietToggle() {
               value={o.value}
               checked={active}
               onChange={() => setDiet(o.value)}
+              // A radio does not fire onChange when clicked while already selected, so clicking the
+              // active Veg / Non-veg choice again clears it (back to All).
+              onClick={() => {
+                if (active && o.value !== 'all') setDiet('all')
+              }}
               className="sr-only"
             />
             {o.value === 'veg' && <span aria-hidden="true">🟢 </span>}
             {o.value === 'nonveg' && <span aria-hidden="true">🔴 </span>}
             {o.label}
+            {active && o.value !== 'all' && <span aria-hidden="true"> ✕</span>}
+            {active && o.value !== 'all' && <span className="sr-only"> (selected, click to clear)</span>}
           </label>
         )
       })}

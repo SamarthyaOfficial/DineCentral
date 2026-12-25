@@ -35,7 +35,22 @@ describe('veg / non-veg filter', () => {
   it('restores the saved choice', () => {
     localStorage.setItem('dinecentral.diet', 'veg')
     renderToggle()
-    expect((screen.getByLabelText(/^.*Veg$/) as HTMLInputElement).checked).toBe(true)
+    expect((screen.getByLabelText(/^🟢 Veg/) as HTMLInputElement).checked).toBe(true)
+  })
+
+  it('clears the filter when the selected choice is clicked again', () => {
+    renderToggle()
+    fireEvent.click(screen.getByLabelText(/Non-veg/))
+    expect(localStorage.getItem('dinecentral.diet')).toBe('nonveg')
+    fireEvent.click(screen.getByLabelText(/Non-veg/)) // click the already-selected choice
+    expect((screen.getByLabelText(/^All/) as HTMLInputElement).checked).toBe(true)
+    expect(localStorage.getItem('dinecentral.diet')).toBe('all')
+  })
+
+  it('keeps "All" selected when All is clicked again', () => {
+    renderToggle()
+    fireEvent.click(screen.getByLabelText(/^All/))
+    expect((screen.getByLabelText(/^All/) as HTMLInputElement).checked).toBe(true)
   })
 
   it('ignores a corrupted saved value', () => {

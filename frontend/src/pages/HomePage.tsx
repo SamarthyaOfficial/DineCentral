@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import CategoryImage from '../components/CategoryImage'
 import MoodChips from '../components/MoodChips'
 import RecentlyViewed from '../components/RecentlyViewed'
 import SearchBar from '../components/SearchBar'
@@ -35,9 +36,7 @@ export default function HomePage() {
                 data-track="category-tile"
                 className="flex items-center gap-3 card-3d rounded-lg border border-gray-200 p-4 hover:bg-orange-50"
               >
-                <span aria-hidden="true" className="text-3xl">
-                  {c.emoji}
-                </span>
+                <CategoryImage slug={c.slug} size={64} />
                 <span className="font-medium">{c.name}</span>
               </Link>
             </li>
