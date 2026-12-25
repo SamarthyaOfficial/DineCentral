@@ -47,7 +47,7 @@ Type "something spicy and tangy", "chatpata" or "sugar rush", and get dishes tha
 - Honest limitation: small models understand "spicy" and "sugar rush" well, but a Hindi slang word like "chatpata" written in English letters may confuse them. Fix: give each dish a few **taste tags** (spicy, tangy, sweet, creamy, comfort, light...) and add a tiny synonym list (chatpata becomes spicy + tangy). "Embeddings plus a safety net" is also a better interview story than "embeddings solve everything".
 - Needs: the database image is swapped for one that includes pgvector (same Postgres, plus the extension); a taste-tags column on dishes.
 
-### Phase 4: The live kitchen
+### Phase 4 (DONE): The live kitchen
 (The four roles and their separate interfaces already exist from Phase 2.5; here the kitchen and counter screens become real.)
 - **KITCHEN:** sees only the kitchen display screen (plus clock in/out later).
 - **STAFF:** counter work, such as handing over ready orders, plus clock in/out later.
@@ -58,13 +58,14 @@ Type "something spicy and tangy", "chatpata" or "sugar rush", and get dishes tha
 - **How it updates live:** we'll compare two techniques (SSE and WebSocket) in plain terms first. My recommendation is SSE, the simpler one-way "server tells the page" channel.
 - Role checks happen on the server (the doorman), not just by hiding buttons.
 
-### Phase 5: Staff time and employee profiles
+### Phase 5 (DONE): Staff time and employee profiles
 Clock in / clock out, shifts, employee profiles.
 
-### Phase 6: Manager dashboard
+### Phase 6 (DONE): Manager dashboard
 Attendance, employees, sales, and branch views (two branches already exist).
 
-### Phase 7 (stretch): Simulated CCTV, multi-branch polish, going online (deployment)
+### Phase 7 (DONE in part): Simulated CCTV, multi-branch polish, going online
+Simulated camera wall is built (clearly labelled, animation only). Multi-branch is built throughout (branch-scoped kitchen, staff, dashboard). Deployment is written up as a guide (`docs/DEPLOYMENT.md`); nothing is actually deployed.
 
 ## Why this order
 - **Roles first (2.5).** The gateway and the role-based shells are the backbone of the "full platform" pitch, and every later feature (kitchen, staff time, dashboard) simply plugs into a shell that already exists.

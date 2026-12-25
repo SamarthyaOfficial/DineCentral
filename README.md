@@ -2,7 +2,7 @@
 
 A restaurant operations platform for **customers** (menu, cart, checkout, live order tracking), **staff** (clock in/out, kitchen display) and **managers** (attendance, sales, branches).
 
-> Status: **Phase 3**: smart mood search ("spicy", "sugar rush", "chatpata"), plus: a "Who are you?" front door with role-based interfaces, dark/light mode, veg filter, dish art, plus: browse and search the menu, sign up / log in (JWT, roles), place orders priced by the server, pay (Stripe test mode or a built-in mock) and see order history. Features arrive phase by phase (see [Roadmap](#roadmap)).
+> Status: **all planned phases built.** A multi-branch restaurant platform: customers browse a photo menu (with mood search), order and pay, and track the order live; kitchen and counter staff work from live screens and a time clock; managers see sales, staff, schedules and a simulated camera wall. Details in [`docs/ROADMAP.md`](docs/ROADMAP.md).
 
 **Stack:** Java 21 · Spring Boot 3 · Spring Data JPA · Flyway · PostgreSQL + pgvector · local embedding model (ONNX) · React · Vite · TypeScript · Tailwind · Docker Compose
 
@@ -78,7 +78,13 @@ Public: menu and branches. Everything else requires `Authorization: Bearer <toke
 | `POST /api/orders/{id}/checkout` | Start payment, returns where to send the browser |
 | `POST /api/orders/{id}/confirm-payment` | Verify payment with the provider and mark the order paid |
 | `GET /api/orders`, `GET /api/orders/{id}` | Your own orders only |
-| `GET /api/kitchen/overview`, `/api/counter/overview`, `/api/manager/overview` | Role-locked placeholders (kitchen, counter staff, manager; managers may enter all) |
+| `GET /api/kitchen/orders`, `POST /api/kitchen/orders/{id}/status` | Kitchen queue and moving orders PAID, PREPARING, READY (kitchen + manager; own branch) |
+| `GET /api/counter/orders`, `POST /api/counter/orders/{id}/complete` | Ready orders and hand-over (counter staff + manager) |
+| `GET /api/kitchen/stream`, `/api/counter/stream`, `/api/orders/{id}/stream` | Live updates (Server-Sent Events) for a branch, or for the customer's own order |
+| `GET /api/me/clock`, `POST /api/me/clock/in`, `/out`, `GET /api/me/shifts` | Time clock and own shifts (kitchen and counter staff) |
+| `GET/POST /api/manager/employees`, `PATCH /api/manager/employees/{id}` | List, create and deactivate employee accounts (managers) |
+| `GET/POST /api/manager/shifts`, `DELETE /api/manager/shifts/{id}`, `GET /api/manager/attendance` | Plan shifts and read the daily attendance report (managers) |
+| `GET /api/manager/dashboard?days=7&branchId=` | Sales, top dishes, branch comparison, live counts (managers) |
 
 ## Smart (mood) search
 
@@ -102,14 +108,26 @@ cd frontend && npm run build      # type-checks (tsc) then builds
 cd frontend && npm run lint       # oxlint
 ```
 
+## What is in the app
+
+- **Start page** ("Who are you?"): customer, restaurant team or manager door. The server decides the real role.
+- **Customers:** photo menu, veg / non-veg filter, smart mood search, cart, account, checkout, order history with a live progress bar. Dark and light themes.
+- **Kitchen:** live board (New, Preparing, Ready), clock in/out, own shifts.
+- **Counter staff:** live list of ready orders to hand over, clock in/out.
+- **Managers:** dashboard, employee accounts, schedule and attendance, simulated cameras, plus the kitchen and counter screens for any branch.
+- Photo credits are on the site at `/credits` and in `docs/PHOTO_CREDITS.md`.
+
 ## Project layout
 
 ```
 DineCentral/
 ├── backend/          Spring Boot API (controller → service → repository)
 │   └── src/main/resources/db/migration/   Flyway SQL migrations (schema + seed)
+├── db/               Dockerfile: Postgres 16 + pgvector
 ├── frontend/         React + Vite + TypeScript + Tailwind
 ├── docs/
+│   ├── STUDY_GUIDE.md       plain-English explanation of every idea (start here)
+│   ├── ROADMAP.md, DEPLOYMENT.md, PHOTO_CREDITS.md
 │   ├── INTERVIEW_NOTES.md   architecture, flows, trade-offs, glossary
 │   └── decisions/           short decision records (why monolith, why Postgres...)
 ├── docker-compose.yml
@@ -130,10 +148,10 @@ Full plain-English plan in [`docs/ROADMAP.md`](docs/ROADMAP.md).
 - [x] **Phase 2.5**: "Who are you?" gateway + role-based interfaces (customer, kitchen, staff, manager)
 - [x] **Phase 2.6**: look and feel (veg/non-veg filter, dark mode, 3D-style cards, page transitions, dish photos)
 - [x] **Phase 3**: smart "mood" search (embeddings + pgvector)
-- [ ] Phase 4: live kitchen display + live order tracking
-- [ ] Phase 5: staff clock in/out, shifts, employee profiles
-- [ ] Phase 6: manager dashboard
-- [ ] Phase 7 (stretch): simulated CCTV, multi-branch polish, deployment
+- [x] **Phase 4**: live kitchen display + live order tracking
+- [x] **Phase 5**: staff clock in/out, shifts, employee profiles
+- [x] **Phase 6**: manager dashboard
+- [x] **Phase 7** (stretch): simulated CCTV wall, multi-branch throughout; deployment is documented, not performed (`docs/DEPLOYMENT.md`)
 
 ## Screenshots
 

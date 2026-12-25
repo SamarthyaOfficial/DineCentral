@@ -223,6 +223,89 @@ When I added "kitchen and counter staff must belong to a branch" to the database
 
 ---
 
-## 13. What we will not do until you're ready
+## 13. Live screens: the radio station (Phase 4)
 
-No more code walk-throughs and no more quizzes. When you feel comfortable with these sections, we can build a short "interview answers" file together, in your words, one topic at a time.
+**What you see:** a customer pays, and a moment later the order pops up on the kitchen screen without anyone refreshing the page. The cook taps "Start preparing", and the customer's own order page moves its progress bar by itself.
+
+**The story.** The backend runs a little **radio station**. Each kitchen and each order is a **channel** ("branch 1", "order 42"). A screen that wants live news tunes in by opening a normal web request that the server simply *never finishes*; it keeps it open and writes a short line whenever something happens. This trick is called **Server-Sent Events (SSE)**.
+
+**Three details worth knowing:**
+- The radio only says "order 42 changed". It never says *what* the order contains. The screen then asks the normal, protected part of the app for the details. So secrets never travel on the radio, and if a message is missed the screen simply asks again when it reconnects.
+- The radio only announces **after** the database has really saved the change, never before. Otherwise a screen could hear about something that then got undone.
+- Every 25 seconds the server sends a silent "still here" line, so idle connections are not cut off.
+
+**Why SSE and not WebSocket?** A WebSocket is a two-way phone call; SSE is a one-way radio. Everything we need is one-way (server tells screen). Actions like "Mark ready" are ordinary button presses sent separately, with all the usual checks. The radio is simpler. We wrote this down in decision 0012, including when you *would* pick a WebSocket (chat).
+
+**Who may do what:** cooks can move an order from paid to preparing to ready. Counter staff can only hand a ready order over. A manager can do all of it. Customers can only watch their own order. A cook at the Downtown branch cannot even see Riverside's orders (the answer is "not found"). Pressing the same button twice is harmless. The kitchen screen only shows orders from the last 24 hours, so yesterday's leftovers don't pile up.
+
+**The honest limit:** the radio lives inside one server's memory. With several servers, you would need a shared message system between them. That is a known next step, not something we pretend to have solved.
+
+**Say it back:** "A customer pays. Walk me through how the kitchen screen learns about it."
+
+---
+
+## 14. Staff time and the database's promise (Phase 5)
+
+**What it does:** kitchen and counter staff press **Clock in** and **Clock out** (always visible at the top). A "My time" page lists their recent sessions and upcoming shifts. Managers create employee accounts (this is how real staff logins come to exist), deactivate people who leave, plan shifts, and read each day's attendance report.
+
+**The key idea: let the database make the promise.** "Nobody can be clocked in twice" is a rule we want to be *impossible* to break. We could check it in the program ("are you already in? no? ok"), but two quick taps on two devices can both pass that check at the same instant. So we also tell the **database**: "only one open session per person." The database enforces it for every possible request, forever. We have a test that taps six times at once and proves exactly one session is created. Think of it as the lock on the door: the sign saying "please don't enter twice" is polite, the lock is what really works.
+
+**Smaller points:**
+- Leaving employees are *deactivated*, not deleted, so their history stays. They can no longer log in, and an open clock session is closed for them.
+- Managers can only create kitchen and counter accounts here, never other managers or customers.
+- Shifts cannot overlap for the same person or end before they start.
+- Honest limits: a deactivated person's existing login pass works until it expires (up to an hour); days are counted in UTC, so a real multi-timezone chain would need each branch's own timezone.
+
+**Say it back:** "Why do we need a rule in the database when the program already checks?"
+
+---
+
+## 15. The dashboard and the cameras (Phases 6 and 7)
+
+**The dashboard** answers the manager's questions: How many orders and how much money today? What are the best sellers? Which branch is doing better? Who is clocked in? How many orders are in the kitchen right now? Every number is computed by the **database itself** using counting and adding up (SQL "aggregates"), not by the program loading thousands of orders. That's the right tool: databases are built to answer questions about many rows. Only **paid** orders count as sales. A quiet day with no orders still appears in the chart as zero, instead of leaving a gap.
+
+The sales chart is drawn with plain HTML and has a "Show as a table" option with the same numbers, so it also works for people using screen readers.
+
+**The camera wall is simulated, and it says so on the screen.** There are no cameras and no video: each "feed" is an animation (a moving scan line, drifting shapes, a timestamp and a blinking REC light). It shows how a monitoring wall for several branches would be laid out. Real cameras would need video streaming, storage and privacy rules, which we do not attempt.
+
+**Say it back:** "Where do the dashboard numbers come from, and why there?"
+
+---
+
+## 16. Real photos and why we list credits (Phase 3.5)
+
+Photos came from **Wikimedia Commons**, a library of freely licensed pictures. "Free" does not mean "no rules": most require you to **credit the photographer**, so the site has a "Photo credits" page listing each photographer and licence. A computer script found candidates, but I looked at every one before using it, and replaced about a third because they showed the wrong dish, a child, or a brand name. Three dishes still have no good photo and show illustrated placeholders. All photos are saved inside the project (not linked from other websites), resized and compressed so pages stay fast.
+
+---
+
+## 17. How to talk about this project
+
+**The 30-second version (say it in your own words):**
+"DineCentral is a platform for a chain of restaurants. Customers browse a menu with real photos, can even search by mood like 'something spicy', order and pay, and watch their order progress live. Kitchen staff get a live screen, counter staff hand orders over, and managers see sales, staff and branches. It's built with Spring Boot, React and PostgreSQL, and one `docker compose` command starts it."
+
+**If you have two minutes, tell it as a story:** a customer orders and pays (the server recalculates the price, never trusting the browser) → the kitchen screen lights up by itself → the cook taps through the stages → the customer watches the progress bar → the manager sees it all in the numbers.
+
+**Things you built that are good to mention:**
+- Security: passwords stored scrambled, login passes that cannot be forged, every area locked by role **on the server** (the door on the first screen is only a hint).
+- The server decides money: prices are recalculated and saved on each order line.
+- Live updates with a one-way "radio" (SSE).
+- Mood search with a small AI model running locally, plus tags and a slang dictionary as a safety net.
+- Rules enforced by the database (one clock-in per person, staff must belong to a branch).
+- Tests that check the tricky parts: forged logins, other people's orders, two requests at once, upgrading a database that already has data.
+
+**Say the limits yourself, before anyone asks (this makes you sound honest and senior):**
+- Payments run on a built-in pretend gateway by default; real Stripe test mode is written but has not been run against Stripe yet (it needs a free test key).
+- It runs on one machine with Docker. It is **not deployed**; `docs/DEPLOYMENT.md` explains how.
+- Live updates work for one backend server; several servers would need a shared message system.
+- The camera wall is a simulation.
+- Mood search uses a small English-first model; slang works through a dictionary I wrote, which needs upkeep.
+- Login passes cannot be cancelled early (they expire after an hour); there is no password reset or email.
+- Three dishes have no photo yet; photos require credits.
+
+**Say it back:** give the 30-second version out loud, then name three limits.
+
+---
+
+## 18. Where to go next
+
+When you feel comfortable with sections 1 to 17, we can turn the ideas into short answers in your own words, one topic at a time. If a section is unclear, point at it and I will explain it differently.
