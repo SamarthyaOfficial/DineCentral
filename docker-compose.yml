@@ -38,6 +38,9 @@ services:
       PAYMENT_PROVIDER: ${PAYMENT_PROVIDER:-mock}
       STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-}
       APP_SEED_DEMO_USERS: ${APP_SEED_DEMO_USERS:-true}
+      # Optional: lets Claude word the food assistant's answers. Leave empty to use the built-in rules only.
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      ANTHROPIC_MODEL: ${ANTHROPIC_MODEL:-claude-opus-5-5}
     ports:
       - "${BACKEND_PORT:-8080}:8080"
 

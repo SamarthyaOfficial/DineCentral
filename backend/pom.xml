@@ -61,6 +61,13 @@
       <groupId>org.springframework.boot</groupId>
       <artifactId>spring-boot-starter-security</artifactId>
     </dependency>
+    <!-- Anthropic Java SDK: the optional AI wording for the food assistant (only used when ANTHROPIC_API_KEY is set) -->
+    <dependency>
+      <groupId>com.anthropic</groupId>
+      <artifactId>anthropic-java</artifactId>
+      <version>3.24.0</version>
+    </dependency>
+
     <!-- JJWT: create and verify signed JSON Web Tokens -->
     <dependency>
       <groupId>io.jsonwebtoken</groupId>

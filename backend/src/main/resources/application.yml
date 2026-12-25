@@ -27,6 +27,11 @@ app:
     # "mock" (default, no account needed) or "stripe" (needs STRIPE_SECRET_KEY=sk_test_...)
     provider: ${PAYMENT_PROVIDER:mock}
     stripe-secret-key: ${STRIPE_SECRET_KEY:}
+  assistant:
+    # Optional. With no key the food assistant still works from its built-in rules. With a key (from
+    # https://console.anthropic.com) Claude words the answers, choosing only among dishes our rules already approved.
+    api-key: ${ANTHROPIC_API_KEY:}
+    model: ${ANTHROPIC_MODEL:claude-opus-5-5}
   seed-demo-users: ${APP_SEED_DEMO_USERS:true}
   demo-password: ${APP_DEMO_PASSWORD:Password123!}
 
