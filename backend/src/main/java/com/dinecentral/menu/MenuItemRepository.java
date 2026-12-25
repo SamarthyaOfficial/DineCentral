@@ -30,6 +30,10 @@ public interface MenuItemRepository extends JpaRepository<MenuItem, Long> {
             """)
     List<MenuItem> search(@Param("slug") String slug, @Param("q") String q, @Param("diet") String diet);
 
+    /** Several items at once, each with its category loaded in the same query. */
+    @Query("select m from MenuItem m join fetch m.category where m.id in :ids")
+    List<MenuItem> findAllWithCategory(@Param("ids") java.util.Collection<Long> ids);
+
     @Query("select m from MenuItem m join fetch m.category where m.id = :id")
     Optional<MenuItem> findByIdWithCategory(@Param("id") Long id);
 }

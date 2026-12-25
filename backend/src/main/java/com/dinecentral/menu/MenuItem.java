@@ -38,6 +38,7 @@ public class MenuItem {
     private String emoji;     // used to draw placeholder art
     private String imageUrl;  // path of a real photo, or null
     private String details;   // longer "what is this dish" text
+    private String tasteTags; // comma-separated taste words, e.g. "spicy,tangy,crispy"
 
     protected MenuItem() {
     }
@@ -52,4 +53,5 @@ public class MenuItem {
     public String getEmoji() { return emoji; }
     public String getImageUrl() { return imageUrl; }
     public String getDetails() { return details; }
+    public String getTasteTags() { return tasteTags; }
 }

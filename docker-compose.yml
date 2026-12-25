@@ -2,7 +2,9 @@
 # Compose reads variables from the .env file next to this file (copy .env.example first).
 services:
   postgres:
-    image: postgres:16-alpine
+    # Postgres 16 + the pgvector extension (see db/Dockerfile). Used for "mood" search.
+    build: ./db
+    image: dinecentral-postgres:16-pgvector
     environment:
       POSTGRES_DB: ${POSTGRES_DB}
       POSTGRES_USER: ${POSTGRES_USER}

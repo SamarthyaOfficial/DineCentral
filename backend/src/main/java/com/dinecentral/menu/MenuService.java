@@ -28,10 +28,7 @@ public class MenuService {
 
     /** All filters are optional; blank means "no filter". `diet` is veg, nonveg or blank. */
     public List<MenuItemDto> searchItems(String categorySlug, String query, String diet) {
-        String d = normalize(diet).toLowerCase();
-        if (!d.isEmpty() && !d.equals("veg") && !d.equals("nonveg")) {
-            throw new BadRequestException("diet must be 'veg' or 'nonveg'");
-        }
+        String d = normalizeDiet(diet);
         return items.search(normalize(categorySlug), normalize(query), d).stream()
                 .map(MenuItemDto::from)
                 .toList();
@@ -41,6 +38,15 @@ public class MenuService {
         return items.findByIdWithCategory(id)
                 .map(MenuItemDto::from)
                 .orElseThrow(() -> new NotFoundException("Menu item " + id + " not found"));
+    }
+
+    /** Returns "", "veg" or "nonveg"; anything else is a 400. Shared with mood search. */
+    public static String normalizeDiet(String diet) {
+        String d = normalize(diet).toLowerCase();
+        if (!d.isEmpty() && !d.equals("veg") && !d.equals("nonveg")) {
+            throw new BadRequestException("diet must be 'veg' or 'nonveg'");
+        }
+        return d;
     }
 
     private static String normalize(String s) {

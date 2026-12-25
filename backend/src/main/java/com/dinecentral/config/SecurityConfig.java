@@ -39,7 +39,7 @@ public class SecurityConfig {
                         // Public: browsing the menu, signing up/in, docs, health.
                         .requestMatchers("/api/auth/register", "/api/auth/login").permitAll()
                         .requestMatchers(HttpMethod.GET,
-                                "/api/hello", "/api/categories", "/api/menu-items/**", "/api/branches").permitAll()
+                                "/api/hello", "/api/categories", "/api/menu-items/**", "/api/branches", "/api/search/**").permitAll()
                         .requestMatchers("/actuator/health", "/swagger-ui.html", "/swagger-ui/**",
                                 "/v3/api-docs/**").permitAll()
                         // Role-locked areas. Managers may enter every area; everyone else only their own.
