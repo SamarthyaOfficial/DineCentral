@@ -42,6 +42,13 @@ export default function ItemPage() {
               </h1>
               <p className="mt-1 text-sm text-gray-600">{item.vegetarian ? 'Vegetarian' : 'Contains meat or fish'}</p>
               <p id="item-details" className="mt-4 text-lg leading-relaxed">{item.details ?? item.description}</p>
+              {item.tasteTags.length > 0 && (
+                <ul id="taste-tags" aria-label="Taste" className="mt-3 flex flex-wrap gap-2">
+                  {item.tasteTags.map((t) => (
+                    <li key={t} className="rounded-full border border-gray-300 px-2 py-0.5 text-xs text-gray-600">{t}</li>
+                  ))}
+                </ul>
+              )}
               <p className="mt-6 text-3xl font-semibold">{formatPrice(item.price)}</p>
               <div className="mt-4">
                 <AddToCartButton item={item} />

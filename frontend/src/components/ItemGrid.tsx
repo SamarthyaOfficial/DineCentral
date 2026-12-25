@@ -1,13 +1,14 @@
 import type { MenuItem } from '../lib/types'
 import ItemCard from './ItemCard'
 
-export default function ItemGrid({ items }: { items: MenuItem[] }) {
+/** `reasons` (optional): why each dish matched a smart search, keyed by dish id. */
+export default function ItemGrid({ items, reasons }: { items: MenuItem[]; reasons?: Record<number, string[]> }) {
   return (
     <ul className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
       {items.map((item) => (
         <li key={item.id} className="flex">
           <div className="flex-1">
-            <ItemCard item={item} />
+            <ItemCard item={item} reasons={reasons?.[item.id]} />
           </div>
         </li>
       ))}

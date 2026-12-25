@@ -7,6 +7,7 @@ import type {
   CheckoutResponse,
   CreateOrderPayload,
   MenuItem,
+  MoodResult,
   Order,
   User,
 } from './types'
@@ -73,6 +74,13 @@ export function fetchItems(filters: ItemFilters = {}): Promise<MenuItem[]> {
   if (filters.diet) params.set('diet', filters.diet)
   const qs = params.toString()
   return request<MenuItem[]>('GET', `/api/menu-items${qs ? `?${qs}` : ''}`)
+}
+
+/** "Smart" search by mood/taste. Returns dishes with the reasons they matched. */
+export function fetchMoodSearch(q: string, diet?: 'veg' | 'nonveg'): Promise<MoodResult[]> {
+  const params = new URLSearchParams({ q })
+  if (diet) params.set('diet', diet)
+  return request<MoodResult[]>('GET', `/api/search/mood?${params.toString()}`)
 }
 
 export const fetchItem = (id: number) => request<MenuItem>('GET', `/api/menu-items/${id}`)

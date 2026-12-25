@@ -5,7 +5,7 @@ import AddToCartButton from './AddToCartButton'
 import DishImage from './DishImage'
 import VegMark from './VegMark'
 
-export default function ItemCard({ item }: { item: MenuItem }) {
+export default function ItemCard({ item, reasons }: { item: MenuItem; reasons?: string[] }) {
   return (
     <article
       id={`item-${item.id}`}
@@ -26,6 +26,12 @@ export default function ItemCard({ item }: { item: MenuItem }) {
             </Link>
           </h3>
           <p className="mt-1 line-clamp-2 text-sm text-gray-600">{item.description}</p>
+          {reasons && reasons.length > 0 && (
+            <p className="mt-1 text-xs text-orange-700" data-track="match-reason">
+              <span className="sr-only">Matched because it is </span>
+              Matched: {reasons.join(' · ')}
+            </p>
+          )}
         </div>
         <div className="mt-3 flex items-center justify-between gap-2">
           <span className="font-medium">{formatPrice(item.price)}</span>

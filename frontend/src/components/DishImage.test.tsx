@@ -5,7 +5,7 @@ import DishImage from './DishImage'
 
 const base: MenuItem = {
   id: 1, name: 'Margherita', description: 'x', price: 10, vegetarian: true,
-  categorySlug: 'pizza', categoryName: 'Pizza', emoji: '🍕', imageUrl: null, details: null,
+  categorySlug: 'pizza', categoryName: 'Pizza', emoji: '🍕', imageUrl: null, details: null, tasteTags: [],
 }
 
 describe('<DishImage />', () => {

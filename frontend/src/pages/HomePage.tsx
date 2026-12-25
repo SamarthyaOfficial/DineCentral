@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import MoodChips from '../components/MoodChips'
 import RecentlyViewed from '../components/RecentlyViewed'
 import SearchBar from '../components/SearchBar'
 import StatusMessage from '../components/StatusMessage'
@@ -16,6 +17,7 @@ export default function HomePage() {
         </h1>
         <div className="mt-4 max-w-2xl">
           <SearchBar large />
+          <MoodChips />
         </div>
       </section>
 

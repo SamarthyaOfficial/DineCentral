@@ -18,6 +18,14 @@ export interface MenuItem {
   emoji: string | null // draws the placeholder art
   imageUrl: string | null // path of a real photo, or null for the placeholder
   details: string | null // longer "what is this dish" text
+  tasteTags: string[] // e.g. ['spicy', 'tangy']
+}
+
+// One smart-search hit: the dish, how strong the match is, and WHY it matched.
+export interface MoodResult {
+  item: MenuItem
+  score: number
+  matchedTags: string[]
 }
 
 export interface Branch {

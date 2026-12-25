@@ -27,7 +27,7 @@ export default function SearchBar({ large = false, initial = '' }: { large?: boo
         data-track="search-box"
         value={text}
         onChange={(e) => setText(e.target.value)}
-        placeholder="Search dishes, e.g. chicken, tiramisu…"
+        placeholder={large ? 'Search dishes or describe a mood: spicy, chatpata, sugar rush…' : 'Dish or mood, e.g. spicy'}
         className={`min-w-0 flex-1 rounded-lg border border-gray-300 px-3 ${large ? 'py-3 text-lg' : 'py-1.5'}`}
       />
       <button

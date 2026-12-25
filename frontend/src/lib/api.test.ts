@@ -31,3 +31,17 @@ describe('fetchItems', () => {
     vi.unstubAllGlobals()
   })
 })
+
+describe('fetchMoodSearch', () => {
+  it('encodes the query and only adds diet when given', async () => {
+    const { vi } = await import('vitest')
+    const { fetchMoodSearch } = await import('./api')
+    const spy = vi.fn().mockResolvedValue({ ok: true, json: async () => [] })
+    vi.stubGlobal('fetch', spy)
+    await fetchMoodSearch('sugar rush & cream', 'veg')
+    await fetchMoodSearch('spicy')
+    expect(spy.mock.calls[0][0]).toBe('/api/search/mood?q=sugar+rush+%26+cream&diet=veg')
+    expect(spy.mock.calls[1][0]).toBe('/api/search/mood?q=spicy')
+    vi.unstubAllGlobals()
+  })
+})
