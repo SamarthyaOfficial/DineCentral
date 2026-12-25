@@ -43,7 +43,13 @@ Start-Sleep 8
 $distro = Clean (wsl -l -q) | Where-Object { $_ -notmatch '^docker-desktop' } | Select-Object -First 1
 if (-not $distro) { throw "No Linux distribution (such as Ubuntu) is installed in WSL, so the repair tools are unavailable. See docs/TROUBLESHOOTING.md." }
 Write-Host "    using WSL distro: $distro"
-function InLinux([string[]]$cmd) { Clean (& wsl.exe -u root -d $distro -- @cmd 2>&1) }
+# Windows PowerShell 5.1 turns any stderr line from a native program into a fatal error when
+# $ErrorActionPreference is 'Stop' (e2fsck prints its banner to stderr), so relax it for these calls.
+function InLinux([string[]]$cmd) {
+    $old = $ErrorActionPreference; $ErrorActionPreference = 'Continue'
+    try { Clean (& wsl.exe -u root -d $distro -- @cmd 2>&1 | ForEach-Object { "$_" }) }
+    finally { $ErrorActionPreference = $old }
+}
 
 Write-Host "2/5 Attaching Docker's data disk (raw, not mounted) ..."
 $before = InLinux @('lsblk', '-dn', '-o', 'NAME')
