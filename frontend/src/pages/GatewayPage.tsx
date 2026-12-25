@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import { useAuth } from '../auth/AuthProvider'
-import { LogoMark } from '../components/Logo'
+import { LogoMark, Wordmark } from '../components/Logo'
 import ThemeToggle from '../components/ThemeToggle'
 import { homeFor, roleLabel } from '../lib/roles'
 
@@ -31,7 +31,7 @@ export default function GatewayPage() {
         <ThemeToggle />
       </div>
       <div className="flex justify-center">
-        <LogoMark size={76} />
+        <LogoMark size={130} />
       </div>
       {/* One heading, styled in two lines: small spaced capitals, then the big stylised name. */}
       {/* aria-label: the styled pieces below would otherwise be read as "Welcome toDineCentral" */}
@@ -39,9 +39,8 @@ export default function GatewayPage() {
         <span className="block font-sans text-sm font-semibold uppercase tracking-[0.5em] text-gray-600 sm:text-base">
           Welcome to
         </span>
-        <span className="mt-3 flex items-baseline justify-center gap-2 leading-none sm:gap-4">
-          <span className="text-brand-gradient font-display text-6xl font-bold italic tracking-tight sm:text-8xl">Dine</span>
-          <span className="font-sans text-2xl font-semibold uppercase tracking-[0.25em] sm:text-4xl">Central</span>
+        <span className="mt-4 flex justify-center">
+          <Wordmark height={72} />
         </span>
       </h1>
       <p className="mt-5 text-center text-gray-600">One platform for every branch of the restaurant.</p>
