@@ -20,14 +20,14 @@ class MenuServiceTest {
 
     @Test
     void nullFiltersBecomeEmptyStringsAndQueryIsTrimmed() {
-        when(items.search("", "")).thenReturn(List.of());
-        when(items.search("pizza", "chicken")).thenReturn(List.of());
+        when(items.search("", "", "")).thenReturn(List.of());
+        when(items.search("pizza", "chicken", "veg")).thenReturn(List.of());
 
-        service.searchItems(null, null);
-        service.searchItems(" pizza ", "  chicken ");
+        service.searchItems(null, null, null);
+        service.searchItems(" pizza ", "  chicken ", " VEG ");
 
-        verify(items).search("", "");
-        verify(items).search("pizza", "chicken");
+        verify(items).search("", "", "");
+        verify(items).search("pizza", "chicken", "veg");
     }
 
     @Test
@@ -41,7 +41,13 @@ class MenuServiceTest {
 
     @Test
     void emptyResultIsAnEmptyListNotAnError() {
-        when(items.search("", "zzz")).thenReturn(List.of());
-        assertThat(service.searchItems(null, "zzz")).isEmpty();
+        when(items.search("", "zzz", "")).thenReturn(List.of());
+        assertThat(service.searchItems(null, "zzz", null)).isEmpty();
+    }
+
+    @Test
+    void unknownDietValueIsABadRequest() {
+        assertThatThrownBy(() -> service.searchItems(null, null, "vegan-ish"))
+                .isInstanceOf(com.dinecentral.common.BadRequestException.class);
     }
 }

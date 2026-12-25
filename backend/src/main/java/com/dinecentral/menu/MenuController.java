@@ -24,14 +24,15 @@ public class MenuController {
     }
 
     /**
-     * GET /api/menu-items?category=pizza&q=chicken
+     * GET /api/menu-items?category=pizza&q=chicken&diet=veg
      * @RequestParam binds ?name=value from the URL; required = false makes it optional.
      */
     @GetMapping("/menu-items")
     public List<MenuItemDto> items(
             @RequestParam(required = false) String category,
-            @RequestParam(required = false) String q) {
-        return menuService.searchItems(category, q);
+            @RequestParam(required = false) String q,
+            @RequestParam(required = false) String diet) {
+        return menuService.searchItems(category, q, diet);
     }
 
     /** @PathVariable binds the {id} part of the URL. */

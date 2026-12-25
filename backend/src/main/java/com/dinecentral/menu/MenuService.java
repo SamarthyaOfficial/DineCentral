@@ -1,5 +1,6 @@
 package com.dinecentral.menu;
 
+import com.dinecentral.common.BadRequestException;
 import com.dinecentral.common.NotFoundException;
 import java.util.List;
 import org.springframework.stereotype.Service;
@@ -25,9 +26,13 @@ public class MenuService {
         return categories.findAllByOrderBySortOrderAsc().stream().map(CategoryDto::from).toList();
     }
 
-    /** Both filters are optional; blank means "no filter". */
-    public List<MenuItemDto> searchItems(String categorySlug, String query) {
-        return items.search(normalize(categorySlug), normalize(query)).stream()
+    /** All filters are optional; blank means "no filter". `diet` is veg, nonveg or blank. */
+    public List<MenuItemDto> searchItems(String categorySlug, String query, String diet) {
+        String d = normalize(diet).toLowerCase();
+        if (!d.isEmpty() && !d.equals("veg") && !d.equals("nonveg")) {
+            throw new BadRequestException("diet must be 'veg' or 'nonveg'");
+        }
+        return items.search(normalize(categorySlug), normalize(query), d).stream()
                 .map(MenuItemDto::from)
                 .toList();
     }

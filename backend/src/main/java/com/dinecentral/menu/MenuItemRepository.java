@@ -17,16 +17,18 @@ public interface MenuItemRepository extends JpaRepository<MenuItem, Long> {
      * Parameters are bound, never string-concatenated, so this is safe from SQL injection.
      * We pass "" (not null) for "no filter": comparing a null parameter in Postgres can fail
      * type inference, so the service normalizes empty values for us.
+     * `diet` is '' (everything), 'veg' or 'nonveg'.
      */
     @Query("""
             select m from MenuItem m join fetch m.category c
             where m.available = true
               and (:slug = '' or c.slug = :slug)
+              and (:diet = '' or (:diet = 'veg' and m.vegetarian = true) or (:diet = 'nonveg' and m.vegetarian = false))
               and (:q = '' or lower(m.name) like concat('%', lower(:q), '%')
                            or lower(m.description) like concat('%', lower(:q), '%'))
             order by c.sortOrder, m.name
             """)
-    List<MenuItem> search(@Param("slug") String slug, @Param("q") String q);
+    List<MenuItem> search(@Param("slug") String slug, @Param("q") String q, @Param("diet") String diet);
 
     @Query("select m from MenuItem m join fetch m.category where m.id = :id")
     Optional<MenuItem> findByIdWithCategory(@Param("id") Long id);

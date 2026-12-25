@@ -56,6 +56,36 @@ class MenuApiIntegrationTest extends AbstractIntegrationTest {
     }
 
     @Test
+    void dietFilterSplitsTheMenuIntoVegAndNonVeg() throws Exception {
+        mvc.perform(get("/api/menu-items").param("diet", "veg"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[*].vegetarian", org.hamcrest.Matchers.everyItem(is(true))));
+        mvc.perform(get("/api/menu-items").param("diet", "nonveg"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[*].vegetarian", org.hamcrest.Matchers.everyItem(is(false))));
+    }
+
+    @Test
+    void dietFilterCombinesWithCategoryAndSearch() throws Exception {
+        mvc.perform(get("/api/menu-items").param("category", "pizza").param("diet", "nonveg").param("q", "chicken"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$", hasSize(1)))
+                .andExpect(jsonPath("$[0].name", is("BBQ Chicken")));
+    }
+
+    @Test
+    void unknownDietValueGives400() throws Exception {
+        mvc.perform(get("/api/menu-items").param("diet", "banana")).andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void everyDishHasAnEmojiAndADetailsParagraphForTheDishPage() throws Exception {
+        mvc.perform(get("/api/menu-items"))
+                .andExpect(jsonPath("$[*].emoji", org.hamcrest.Matchers.everyItem(org.hamcrest.Matchers.notNullValue())))
+                .andExpect(jsonPath("$[*].details", org.hamcrest.Matchers.everyItem(org.hamcrest.Matchers.notNullValue())));
+    }
+
+    @Test
     void unknownItemReturns404() throws Exception {
         mvc.perform(get("/api/menu-items/999999"))
                 .andExpect(status().isNotFound());

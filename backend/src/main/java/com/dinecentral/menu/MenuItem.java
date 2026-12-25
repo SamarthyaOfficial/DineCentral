@@ -35,6 +35,9 @@ public class MenuItem {
     private BigDecimal price; // exact decimal, never double, for money
     private boolean vegetarian;
     private boolean available;
+    private String emoji;     // used to draw placeholder art
+    private String imageUrl;  // path of a real photo, or null
+    private String details;   // longer "what is this dish" text
 
     protected MenuItem() {
     }
@@ -46,4 +49,7 @@ public class MenuItem {
     public BigDecimal getPrice() { return price; }
     public boolean isVegetarian() { return vegetarian; }
     public boolean isAvailable() { return available; }
+    public String getEmoji() { return emoji; }
+    public String getImageUrl() { return imageUrl; }
+    public String getDetails() { return details; }
 }

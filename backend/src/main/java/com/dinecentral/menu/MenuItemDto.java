@@ -10,11 +10,15 @@ public record MenuItemDto(
         BigDecimal price,
         boolean vegetarian,
         String categorySlug,
-        String categoryName) {
+        String categoryName,
+        String emoji,
+        String imageUrl,
+        String details) {
 
     static MenuItemDto from(MenuItem m) {
         return new MenuItemDto(
                 m.getId(), m.getName(), m.getDescription(), m.getPrice(), m.isVegetarian(),
-                m.getCategory().getSlug(), m.getCategory().getName());
+                m.getCategory().getSlug(), m.getCategory().getName(),
+                m.getEmoji(), m.getImageUrl(), m.getDetails());
     }
 }
