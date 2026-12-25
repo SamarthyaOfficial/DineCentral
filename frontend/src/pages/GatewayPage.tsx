@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import { useAuth } from '../auth/AuthProvider'
+import { LogoMark } from '../components/Logo'
 import ThemeToggle from '../components/ThemeToggle'
 import { homeFor, roleLabel } from '../lib/roles'
 
@@ -25,13 +26,25 @@ export default function GatewayPage() {
   const { user, signOut } = useAuth()
 
   return (
-    <main id="main" className="mx-auto flex min-h-screen max-w-4xl flex-col justify-center p-6">
+    <main id="main" className="hero-glow relative mx-auto flex min-h-screen max-w-4xl flex-col justify-center p-6">
       <div className="absolute right-4 top-4">
         <ThemeToggle />
       </div>
-      <p className="text-center text-4xl">🍽️</p>
-      <h1 className="mt-2 text-center text-4xl font-bold">DineCentral</h1>
-      <p className="mt-2 text-center text-gray-600">One platform for every branch of the restaurant.</p>
+      <div className="flex justify-center">
+        <LogoMark size={76} />
+      </div>
+      {/* One heading, styled in two lines: small spaced capitals, then the big stylised name. */}
+      {/* aria-label: the styled pieces below would otherwise be read as "Welcome toDineCentral" */}
+      <h1 aria-label="Welcome to DineCentral" className="mt-6 text-center">
+        <span className="block font-sans text-sm font-semibold uppercase tracking-[0.5em] text-gray-600 sm:text-base">
+          Welcome to
+        </span>
+        <span className="mt-3 flex items-baseline justify-center gap-2 leading-none sm:gap-4">
+          <span className="text-brand-gradient font-display text-6xl font-bold italic tracking-tight sm:text-8xl">Dine</span>
+          <span className="font-sans text-2xl font-semibold uppercase tracking-[0.25em] sm:text-4xl">Central</span>
+        </span>
+      </h1>
+      <p className="mt-5 text-center text-gray-600">One platform for every branch of the restaurant.</p>
 
       {user && (
         <p id="welcome-back" className="card-3d mx-auto mt-6 rounded-lg border border-gray-200 p-3 text-center text-sm">

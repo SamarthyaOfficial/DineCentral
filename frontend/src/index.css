@@ -1,4 +1,15 @@
+/* Fonts are installed as npm packages and bundled with the site (self-hosted: no Google servers,
+   works offline). Display = Playfair Display (elegant serif) for headings and the logo;
+   body = DM Sans (clean, friendly sans). */
+@import "@fontsource-variable/dm-sans/wght.css";
+@import "@fontsource-variable/playfair-display/wght.css";
+@import "@fontsource-variable/playfair-display/wght-italic.css";
 @import "tailwindcss";
+
+@theme {
+  --font-sans: "DM Sans Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Playfair Display Variable", ui-serif, Georgia, serif;
+}
 
 /* ------------------------------------------------------------------
    THEMES
@@ -52,6 +63,27 @@ html.dark {
   --color-blue-800: #bfdbfe;
   --color-indigo-100: #23205e;
   --color-indigo-800: #c7d2fe;
+}
+
+h1, h2 {
+  font-family: var(--font-display);
+  letter-spacing: -0.01em;
+}
+
+/* Brand colour on text: an orange-to-amber sweep. Falls back to plain orange if unsupported. */
+.text-brand-gradient {
+  color: #ea580c;
+  background-image: linear-gradient(100deg, #f97316 0%, #ea580c 45%, #c2410c 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* Soft warm glow behind the start page headline. */
+.hero-glow {
+  background:
+    radial-gradient(60% 50% at 50% 0%, rgba(249, 115, 22, 0.20), transparent 70%),
+    radial-gradient(40% 35% at 85% 30%, rgba(251, 191, 36, 0.12), transparent 70%);
 }
 
 body {

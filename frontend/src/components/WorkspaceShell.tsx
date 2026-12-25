@@ -1,6 +1,7 @@
 import { Link, NavLink } from 'react-router-dom'
 import { useAuth } from '../auth/AuthProvider'
 import { roleLabel } from '../lib/roles'
+import Logo from './Logo'
 import PageTransition from './PageTransition'
 import ThemeToggle from './ThemeToggle'
 
@@ -20,7 +21,7 @@ export default function WorkspaceShell({ title, nav }: { title: string; nav: Nav
     <div className="min-h-screen">
       <header className="border-b border-gray-200">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-4 p-4">
-          <span className="text-xl font-bold text-orange-700">🍽️ DineCentral</span>
+          <Logo />
           <span className="rounded-full bg-orange-100 px-3 py-0.5 text-sm font-medium text-orange-800" id="workspace-title">
             {title}
           </span>

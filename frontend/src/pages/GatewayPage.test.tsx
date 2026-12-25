@@ -24,6 +24,11 @@ describe('<GatewayPage />', () => {
     localStorage.clear()
   })
 
+  it('greets visitors with a single "Welcome to DineCentral" heading', () => {
+    renderGateway()
+    expect(screen.getByRole('heading', { level: 1, name: 'Welcome to DineCentral' })).toBeTruthy()
+  })
+
   it('asks "Who are you?" and offers three real links', () => {
     renderGateway()
     expect(screen.getByRole('heading', { name: 'Who are you?' })).toBeTruthy()

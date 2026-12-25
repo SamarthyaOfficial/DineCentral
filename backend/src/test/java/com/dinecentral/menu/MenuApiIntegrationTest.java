@@ -86,6 +86,12 @@ class MenuApiIntegrationTest extends AbstractIntegrationTest {
     }
 
     @Test
+    void everyDishPointsAtItsPhotoFile() throws Exception {
+        mvc.perform(get("/api/menu-items"))
+                .andExpect(jsonPath("$[*].imageUrl", org.hamcrest.Matchers.everyItem(org.hamcrest.Matchers.startsWith("/dishes/"))));
+    }
+
+    @Test
     void unknownItemReturns404() throws Exception {
         mvc.perform(get("/api/menu-items/999999"))
                 .andExpect(status().isNotFound());

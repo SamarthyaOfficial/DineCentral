@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import Logo from './Logo'
 import PageTransition from './PageTransition'
 import ThemeToggle from './ThemeToggle'
 
@@ -8,8 +9,8 @@ export default function PlainLayout() {
     <div className="min-h-screen">
       <header className="border-b border-gray-200">
         <div className="mx-auto flex max-w-5xl items-center justify-between p-4">
-          <Link to="/" id="nav-start" data-track="nav-start" className="text-xl font-bold text-orange-700">
-            🍽️ DineCentral
+          <Link to="/" id="nav-start" data-track="nav-start" aria-label="DineCentral, start page">
+            <Logo />
           </Link>
           <ThemeToggle />
         </div>

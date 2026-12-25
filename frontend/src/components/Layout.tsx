@@ -1,6 +1,7 @@
 import { Link, useLocation } from 'react-router-dom'
 import { useAuth } from '../auth/AuthProvider'
 import { useCart } from '../cart/CartProvider'
+import Logo from './Logo'
 import PageTransition from './PageTransition'
 import SearchBar from './SearchBar'
 import ThemeToggle from './ThemeToggle'
@@ -20,8 +21,8 @@ export default function Layout() {
       </a>
       <header className="border-b border-gray-200">
         <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-4 p-4">
-          <Link to="/store" id="nav-home" data-track="nav-home" className="text-xl font-bold text-orange-700">
-            🍽️ DineCentral
+          <Link to="/store" id="nav-home" data-track="nav-home" aria-label="DineCentral, home">
+            <Logo />
           </Link>
           <nav aria-label="Main" className="flex items-center gap-4 text-sm">
             <Link to="/menu" id="nav-menu" data-track="nav-menu" className="hover:underline">
@@ -73,6 +74,9 @@ export default function Layout() {
       <main id="main" className="mx-auto max-w-5xl overflow-x-clip p-4">
         <PageTransition />
       </main>
+      <footer className="mx-auto max-w-5xl p-4 text-xs text-gray-500">
+        <Link to="/credits" id="nav-credits" data-track="nav-credits" className="hover:underline">Photo credits</Link>
+      </footer>
     </div>
   )
 }

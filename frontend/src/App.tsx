@@ -11,6 +11,7 @@ import RoleRoute from './components/RoleRoute'
 import WorkspaceShell from './components/WorkspaceShell'
 import BranchesPage from './pages/BranchesPage'
 import CartPage from './pages/CartPage'
+import CreditsPage from './pages/CreditsPage'
 import CheckoutCancelledPage from './pages/CheckoutCancelledPage'
 import CheckoutPage from './pages/CheckoutPage'
 import CheckoutSuccessPage from './pages/CheckoutSuccessPage'
@@ -92,6 +93,7 @@ export default function App() {
               <Route path="/orders/:id" element={<OrderDetailPage />} />
             </Route>
             <Route path="/branches" element={<BranchesPage />} />
+            <Route path="/credits" element={<CreditsPage />} />
             <Route path="*" element={<NotFoundPage />} />
           </Route>
         </Routes>
