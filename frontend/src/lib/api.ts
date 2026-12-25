@@ -4,12 +4,16 @@ import type {
   AuthResponse,
   Branch,
   Category,
+  AttendanceReport,
   CheckoutResponse,
+  ClockStatus,
+  Employee,
   CreateOrderPayload,
   KitchenOrder,
   MenuItem,
   MoodResult,
   Order,
+  Shift,
   User,
 } from './types'
 
@@ -38,7 +42,7 @@ export function describeProblem(status: number, body: unknown): { message: strin
 
 // One helper for every request. <T> = the type the caller expects back.
 // If the user is logged in, the JWT goes in the Authorization header automatically.
-async function request<T>(method: 'GET' | 'POST', url: string, body?: unknown): Promise<T> {
+async function request<T>(method: 'GET' | 'POST' | 'PATCH' | 'DELETE', url: string, body?: unknown): Promise<T> {
   const token = getToken()
   const res = await fetch(url, {
     method,
@@ -56,6 +60,7 @@ async function request<T>(method: 'GET' | 'POST', url: string, body?: unknown): 
     const { message, fields } = describeProblem(res.status, parsed)
     throw new ApiError(res.status, message, fields)
   }
+  if (res.status === 204) return undefined as T // "no content" (e.g. after a delete)
   return (await res.json()) as T
 }
 
@@ -106,6 +111,37 @@ export const fetchCounterOrders = (branchId?: number) =>
   request<KitchenOrder[]>('GET', `/api/counter/orders${branchQuery(branchId)}`)
 export const completeCounterOrder = (orderId: number) =>
   request<KitchenOrder>('POST', `/api/counter/orders/${orderId}/complete`)
+
+// ---- my own time clock (kitchen and counter staff) ----
+export const fetchMyClock = () => request<ClockStatus>('GET', '/api/me/clock')
+export const clockIn = () => request<ClockStatus>('POST', '/api/me/clock/in')
+export const clockOut = () => request<ClockStatus>('POST', '/api/me/clock/out')
+export const fetchMyShifts = () => request<Shift[]>('GET', '/api/me/shifts')
+
+// ---- manager: employees, shifts, attendance ----
+export const fetchEmployees = (branchId?: number) =>
+  request<Employee[]>('GET', `/api/manager/employees${branchQuery(branchId)}`)
+
+export interface NewEmployee {
+  email: string
+  fullName: string
+  role: 'KITCHEN' | 'STAFF'
+  branchId: number
+  password: string
+  phone?: string
+  jobTitle?: string
+}
+export const createEmployee = (e: NewEmployee) => request<Employee>('POST', '/api/manager/employees', e)
+export const updateEmployee = (id: number, changes: { active?: boolean; phone?: string; jobTitle?: string; branchId?: number }) =>
+  request<Employee>('PATCH', `/api/manager/employees/${id}`, changes)
+
+export const fetchShifts = (branchId: number, from: string, to: string) =>
+  request<Shift[]>('GET', `/api/manager/shifts?branchId=${branchId}&from=${from}&to=${to}`)
+export const createShift = (s: { userId: number; startsAt: string; endsAt: string; note?: string }) =>
+  request<Shift>('POST', '/api/manager/shifts', s)
+export const deleteShift = (id: number) => request<void>('DELETE', `/api/manager/shifts/${id}`)
+export const fetchAttendance = (branchId: number, date: string) =>
+  request<AttendanceReport>('GET', `/api/manager/attendance?branchId=${branchId}&date=${date}`)
 
 // ---- role-locked areas (the SERVER decides who may call these) ----
 export const fetchOverview = (area: 'kitchen' | 'counter' | 'manager') =>

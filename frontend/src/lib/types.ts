@@ -89,6 +89,61 @@ export interface KitchenOrder {
   items: { name: string; quantity: number }[]
 }
 
+// ---- Phase 5: staff time, employees, shifts ----
+export interface WorkSession {
+  id: number
+  clockIn: string
+  clockOut: string | null
+  minutes: number
+}
+
+export interface ClockStatus {
+  clockedIn: boolean
+  since: string | null
+  recent: WorkSession[]
+}
+
+export interface Employee {
+  id: number
+  email: string
+  fullName: string
+  role: Role
+  branchId: number | null
+  phone: string | null
+  jobTitle: string | null
+  hiredOn: string | null
+  active: boolean
+  clockedIn: boolean
+}
+
+export interface Shift {
+  id: number
+  userId: number
+  fullName: string
+  branchId: number
+  startsAt: string
+  endsAt: string
+  note: string | null
+}
+
+export interface AttendanceRow {
+  userId: number
+  fullName: string
+  role: Role
+  clockIn: string
+  clockOut: string | null
+  minutes: number
+  open: boolean
+}
+
+export interface AttendanceReport {
+  date: string
+  branchId: number
+  rows: AttendanceRow[]
+  totalMinutes: number
+  stillClockedIn: number
+}
+
 export interface CheckoutResponse {
   checkoutUrl: string
   provider: 'stripe' | 'mock'

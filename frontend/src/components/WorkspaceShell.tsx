@@ -1,6 +1,8 @@
 import { Link, NavLink } from 'react-router-dom'
 import { useAuth } from '../auth/AuthProvider'
 import { roleLabel } from '../lib/roles'
+import type { Role } from '../lib/types'
+import ClockWidget from './ClockWidget'
 import Logo from './Logo'
 import PageTransition from './PageTransition'
 import ThemeToggle from './ThemeToggle'
@@ -10,12 +12,26 @@ interface NavItem {
   label: string
 }
 
-/**
- * The frame for a restaurant-team area (kitchen, counter, manager). Each role gets its own
- * title and navigation, so it feels like a different app, built from the same pieces.
- */
-export default function WorkspaceShell({ title, nav }: { title: string; nav: NavItem[] }) {
+// Each role gets its own title and navigation: the same shell, a different "app".
+const SHELLS: Record<Exclude<Role, 'CUSTOMER'>, { title: string; nav: NavItem[] }> = {
+  KITCHEN: { title: 'Kitchen', nav: [{ to: '/kitchen', label: 'Kitchen display' }, { to: '/my-time', label: 'My time' }] },
+  STAFF: { title: 'Counter', nav: [{ to: '/counter', label: 'Counter' }, { to: '/my-time', label: 'My time' }] },
+  MANAGER: {
+    title: 'Manager',
+    nav: [
+      { to: '/manager', label: 'Dashboard' },
+      { to: '/manager/employees', label: 'Employees' },
+      { to: '/manager/schedule', label: 'Schedule' },
+      { to: '/kitchen', label: 'Kitchen' },
+      { to: '/counter', label: 'Counter' },
+    ],
+  },
+}
+
+/** The frame for the restaurant-team areas. Which title, links and widgets appear depends on the person's role. */
+export default function WorkspaceShell() {
   const { user, signOut } = useAuth()
+  const shell = user && user.role !== 'CUSTOMER' ? SHELLS[user.role] : { title: 'Team', nav: [] }
 
   return (
     <div className="min-h-screen">
@@ -23,17 +39,18 @@ export default function WorkspaceShell({ title, nav }: { title: string; nav: Nav
         <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-4 p-4">
           <Logo />
           <span className="rounded-full bg-orange-100 px-3 py-0.5 text-sm font-medium text-orange-800" id="workspace-title">
-            {title}
+            {shell.title}
           </span>
-          <nav aria-label="Workspace" className="flex items-center gap-4 text-sm">
-            {nav.map((n) => (
-              <NavLink key={n.to} to={n.to} data-track="workspace-nav"
+          <nav aria-label="Workspace" className="flex flex-wrap items-center gap-4 text-sm">
+            {shell.nav.map((n) => (
+              <NavLink key={n.to} to={n.to} end data-track="workspace-nav"
                 className={({ isActive }) => (isActive ? 'font-semibold underline' : 'hover:underline')}>
                 {n.label}
               </NavLink>
             ))}
           </nav>
-          <div className="ml-auto flex items-center gap-3 text-sm">
+          <div className="ml-auto flex flex-wrap items-center gap-3 text-sm">
+            {(user?.role === 'KITCHEN' || user?.role === 'STAFF') && <ClockWidget />}
             <ThemeToggle />
             {user && (
               <span className="text-gray-600" id="workspace-user">

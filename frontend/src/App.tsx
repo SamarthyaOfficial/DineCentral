@@ -27,7 +27,10 @@ import OrdersPage from './pages/OrdersPage'
 import RegisterPage from './pages/RegisterPage'
 import SearchPage from './pages/SearchPage'
 import CounterPage from './pages/workspace/CounterPage'
+import EmployeesPage from './pages/workspace/EmployeesPage'
 import KitchenPage from './pages/workspace/KitchenPage'
+import MyTimePage from './pages/workspace/MyTimePage'
+import SchedulePage from './pages/workspace/SchedulePage'
 import WorkspaceHome from './pages/workspace/WorkspaceHome'
 
 export default function App() {
@@ -48,31 +51,28 @@ export default function App() {
             <Route path="/manager/login" element={<DoorLoginPage door="manager" />} />
           </Route>
 
-          {/* Role areas. RoleRoute decides what to SHOW; the backend enforces the real lock. */}
+          {/* Role areas. RoleRoute decides what to SHOW; the backend enforces the real lock.
+              The shell (title, navigation, clock) is chosen from the person's role. */}
           <Route element={<RoleRoute allowed={['KITCHEN', 'MANAGER']} />}>
-            <Route element={<WorkspaceShell title="Kitchen" nav={[{ to: '/kitchen', label: 'Kitchen display' }]} />}>
+            <Route element={<WorkspaceShell />}>
               <Route path="/kitchen" element={<KitchenPage />} />
             </Route>
           </Route>
           <Route element={<RoleRoute allowed={['STAFF', 'MANAGER']} />}>
-            <Route element={<WorkspaceShell title="Counter" nav={[{ to: '/counter', label: 'Counter' }]} />}>
+            <Route element={<WorkspaceShell />}>
               <Route path="/counter" element={<CounterPage />} />
             </Route>
           </Route>
+          <Route element={<RoleRoute allowed={['KITCHEN', 'STAFF']} />}>
+            <Route element={<WorkspaceShell />}>
+              <Route path="/my-time" element={<MyTimePage />} />
+            </Route>
+          </Route>
           <Route element={<RoleRoute allowed={['MANAGER']} />}>
-            <Route
-              element={
-                <WorkspaceShell
-                  title="Manager"
-                  nav={[
-                    { to: '/manager', label: 'Dashboard' },
-                    { to: '/kitchen', label: 'Kitchen' },
-                    { to: '/counter', label: 'Counter' },
-                  ]}
-                />
-              }
-            >
+            <Route element={<WorkspaceShell />}>
               <Route path="/manager" element={<WorkspaceHome area="manager" />} />
+              <Route path="/manager/employees" element={<EmployeesPage />} />
+              <Route path="/manager/schedule" element={<SchedulePage />} />
             </Route>
           </Route>
 
