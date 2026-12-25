@@ -50,7 +50,7 @@ class OrderServiceTest {
 
     @BeforeEach
     void setUp() {
-        service = new OrderService(orders, menuItems, branches, users, gateway, clock, tx, events, "http://localhost:5173/");
+        service = new OrderService(orders, menuItems, branches, users, gateway, null /* delivery settings: pick-up orders only */, clock, tx, events, "http://localhost:5173/");
         ReflectionTestUtils.setField(branch, "id", 1L);
         when(branches.findById(1L)).thenReturn(Optional.of(branch));
         when(orders.save(any(Order.class))).thenAnswer(inv -> inv.getArgument(0));

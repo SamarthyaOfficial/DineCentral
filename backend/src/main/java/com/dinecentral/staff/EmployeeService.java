@@ -27,7 +27,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class EmployeeService {
 
     /** The only roles a manager can hand out: managers and customers are not created through this screen. */
-    static final Set<Role> EMPLOYEE_ROLES = EnumSet.of(Role.KITCHEN, Role.STAFF);
+    static final Set<Role> EMPLOYEE_ROLES = EnumSet.of(Role.KITCHEN, Role.STAFF, Role.RIDER);
 
     private final UserRepository users;
     private final BranchRepository branches;

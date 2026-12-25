@@ -16,6 +16,7 @@ interface NavItem {
 const SHELLS: Record<Exclude<Role, 'CUSTOMER'>, { title: string; nav: NavItem[] }> = {
   KITCHEN: { title: 'Kitchen', nav: [{ to: '/kitchen', label: 'Kitchen display' }, { to: '/my-time', label: 'My time' }] },
   STAFF: { title: 'Counter', nav: [{ to: '/counter', label: 'Counter' }, { to: '/my-time', label: 'My time' }] },
+  RIDER: { title: 'Rider', nav: [{ to: '/rider', label: 'Deliveries' }] },
   MANAGER: {
     title: 'Manager',
     nav: [

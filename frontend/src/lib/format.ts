@@ -17,6 +17,7 @@ const LABELS: Record<OrderStatus, string> = {
   PAID: 'Paid, waiting for the kitchen',
   PREPARING: 'Being prepared',
   READY: 'Ready for pickup',
+  OUT_FOR_DELIVERY: 'Out for delivery',
   COMPLETED: 'Completed',
   CANCELLED: 'Cancelled',
 }

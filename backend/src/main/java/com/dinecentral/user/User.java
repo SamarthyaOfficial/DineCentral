@@ -71,6 +71,12 @@ public class User {
         this.branchId = branchId;
     }
 
+    @Column(name = "google_sub")
+    private String googleSub;
+
+    public String getGoogleSub() { return googleSub; }
+    public void linkGoogle(String sub) { this.googleSub = sub; }
+
     public void rename(String newName) { this.fullName = newName; }
     public void changePasswordHash(String newHash) { this.passwordHash = newHash; }
 

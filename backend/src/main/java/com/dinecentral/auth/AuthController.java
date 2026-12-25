@@ -33,6 +33,11 @@ public class AuthController {
         return authService.login(request);
     }
 
+    @PostMapping("/google")
+    public AuthResponse google(@Valid @RequestBody GoogleRequest request) {
+        return authService.googleLogin(request.credential());
+    }
+
     /** @AuthenticationPrincipal injects the identity our JwtAuthFilter stored for this request. */
     @GetMapping("/me")
     public UserDto me(@AuthenticationPrincipal AuthUser user) {

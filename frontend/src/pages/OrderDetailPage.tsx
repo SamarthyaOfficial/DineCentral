@@ -67,11 +67,24 @@ export default function OrderDetailPage() {
             Placed {formatDateTime(order.createdAt)} · {order.branchName}
             {order.paidAt && ` · paid ${formatDateTime(order.paidAt)}`}
           </p>
-          <OrderProgress status={order.status} />
-          {order.status === 'READY' && (
+          <OrderProgress status={order.status} delivery={order.fulfilmentType === 'DELIVERY'} />
+          {order.fulfilmentType === 'DELIVERY' && (
+            <div id="delivery-info" className="mt-3 rounded-lg border border-gray-200 p-3 text-sm">
+              <p><strong>Delivering to:</strong> {order.deliveryAddress} · {order.deliveryPhone}</p>
+              {order.riderName && <p className="mt-1"><strong>Your rider:</strong> {order.riderName}</p>}
+              {order.outForDeliveryAt && <p className="mt-1">Left the restaurant {formatDateTime(order.outForDeliveryAt)}</p>}
+              {order.deliveredAt && <p className="mt-1">Delivered {formatDateTime(order.deliveredAt)}</p>}
+              {order.trackingUrl?.startsWith('https://') && (
+                <p className="mt-1">
+                  <a href={order.trackingUrl} target="_blank" rel="noreferrer" className="text-orange-700 underline">Track your delivery partner</a>
+                </p>
+              )}
+            </div>
+          )}
+          {order.status === (order.fulfilmentType === 'DELIVERY' ? 'OUT_FOR_DELIVERY' : 'READY') && (
             <button type="button" id="order-collected" data-track="order-collected" disabled={collecting} onClick={() => void collect()}
               className="btn-3d mt-3 w-full rounded-lg bg-orange-600 py-2 font-medium text-white hover:bg-orange-700 disabled:opacity-60">
-              I have collected my order
+              {order.fulfilmentType === 'DELIVERY' ? 'I have received my order' : 'I have collected my order'}
             </button>
           )}
           {collectError && <p role="alert" className="mt-2 rounded-lg bg-red-50 p-3 text-sm text-red-700">{collectError}</p>}
@@ -83,6 +96,7 @@ export default function OrderDetailPage() {
               </li>
             ))}
           </ul>
+          {!!order.deliveryFee && <p className="mt-2 text-right text-sm text-gray-600">Includes delivery fee {formatPrice(order.deliveryFee)}</p>}
           <p className="mt-3 text-right text-lg font-semibold">Total {formatPrice(order.total)}</p>
           {/* Chat opens once the order is paid; after hand-over it stays readable but closed. */}
           {order.status !== 'PENDING_PAYMENT' && order.status !== 'CANCELLED' && (

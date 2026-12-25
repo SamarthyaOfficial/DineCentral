@@ -13,7 +13,15 @@ public record OrderDto(
         String branchName,
         Instant createdAt,
         Instant paidAt,
-        List<Line> items) {
+        List<Line> items,
+        String fulfilmentType,
+        BigDecimal deliveryFee,
+        String deliveryAddress,
+        String deliveryPhone,
+        String riderName,
+        String trackingUrl,
+        Instant outForDeliveryAt,
+        Instant deliveredAt) {
 
     public record Line(Long menuItemId, String name, BigDecimal unitPrice, int quantity, BigDecimal lineTotal) {
     }
@@ -26,6 +34,9 @@ public record OrderDto(
                 o.getItems().stream()
                         .map(i -> new Line(i.getMenuItemId(), i.getItemName(), i.getUnitPrice(),
                                 i.getQuantity(), i.lineTotal()))
-                        .toList());
+                        .toList(),
+                o.getFulfilmentType(), o.getDeliveryFee(), o.getDeliveryAddress(), o.getDeliveryPhone(),
+                o.getRider() == null ? null : o.getRider().getFullName(), o.getDeliveryTrackingUrl(),
+                o.getOutForDeliveryAt(), o.getDeliveredAt());
     }
 }

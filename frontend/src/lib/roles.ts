@@ -7,7 +7,7 @@ export type Door = 'customer' | 'team' | 'manager'
 /** Which real roles are welcome through each door. */
 const DOOR_ROLES: Record<Door, Role[]> = {
   customer: ['CUSTOMER'],
-  team: ['KITCHEN', 'STAFF'],
+  team: ['KITCHEN', 'STAFF', 'RIDER'],
   manager: ['MANAGER'],
 }
 
@@ -34,6 +34,7 @@ const HOMES: Record<Role, string> = {
   KITCHEN: '/kitchen',
   STAFF: '/counter',
   MANAGER: '/manager',
+  RIDER: '/rider',
 }
 export const homeFor = (role: Role): string => HOMES[role]
 
@@ -42,6 +43,7 @@ const ROLE_LABELS: Record<Role, string> = {
   KITCHEN: 'Kitchen',
   STAFF: 'Counter staff',
   MANAGER: 'Manager',
+  RIDER: 'Delivery rider',
 }
 export const roleLabel = (role: Role): string => ROLE_LABELS[role]
 

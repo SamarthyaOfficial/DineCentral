@@ -19,6 +19,8 @@ import type {
   Order,
   OrderHistory,
   OrderStatus,
+  PublicConfig,
+  RiderBoard,
   Shift,
   User,
 } from './types'
@@ -131,7 +133,7 @@ export const fetchEmployees = (branchId?: number) =>
 export interface NewEmployee {
   email: string
   fullName: string
-  role: 'KITCHEN' | 'STAFF'
+  role: 'KITCHEN' | 'STAFF' | 'RIDER'
   branchId: number
   password: string
   phone?: string
@@ -167,6 +169,15 @@ export const fetchOrder = (id: number) => request<Order>('GET', `/api/orders/${i
 
 /** The customer confirms they picked up their own ready order. */
 export const markOrderCollected = (orderId: number) => request<Order>('POST', `/api/orders/${orderId}/collected`)
+
+// ---- public settings and Google sign-in ----
+export const fetchConfig = () => request<PublicConfig>('GET', '/api/config')
+export const loginWithGoogle = (credential: string) => request<AuthResponse>('POST', '/api/auth/google', { credential })
+
+// ---- rider ----
+export const fetchRiderBoard = () => request<RiderBoard>('GET', '/api/rider/orders')
+export const riderAction = (orderId: number, action: 'accept' | 'picked-up' | 'delivered') =>
+  request<void>('POST', `/api/rider/orders/${orderId}/${action}`)
 
 // ---- my account ----
 export const renameMe = (fullName: string) => request<User>('PATCH', '/api/auth/me', { fullName })

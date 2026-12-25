@@ -40,7 +40,8 @@ public class SecurityConfig {
                         // on errors. The ORIGINAL request was already authorised, so let those follow-ups through.
                         .dispatcherTypeMatchers(jakarta.servlet.DispatcherType.ASYNC, jakarta.servlet.DispatcherType.ERROR).permitAll()
                         // Public: browsing the menu, signing up/in, docs, health.
-                        .requestMatchers("/api/auth/register", "/api/auth/login").permitAll()
+                        .requestMatchers("/api/auth/register", "/api/auth/login", "/api/auth/google").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/config").permitAll()
                         .requestMatchers(HttpMethod.GET,
                                 "/api/hello", "/api/categories", "/api/menu-items/**", "/api/branches", "/api/search/**").permitAll()
                         // The chat WebSocket: browsers cannot send an Authorization header on a WebSocket, so the login
@@ -52,6 +53,7 @@ public class SecurityConfig {
                         .requestMatchers("/api/kitchen/**").hasAnyRole("KITCHEN", "MANAGER")
                         .requestMatchers("/api/counter/**").hasAnyRole("STAFF", "MANAGER")
                         .requestMatchers("/api/manager/**").hasRole("MANAGER")
+                        .requestMatchers("/api/rider/**").hasRole("RIDER")
                         // Kitchen and counter staff use the time clock and see their own shifts (managers have no single branch to clock in at).
                         .requestMatchers("/api/me/clock/**", "/api/me/shifts").hasAnyRole("KITCHEN", "STAFF")
                         // DENY BY DEFAULT: everything else needs a valid login. Forgetting to

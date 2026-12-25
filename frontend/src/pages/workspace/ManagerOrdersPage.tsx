@@ -12,6 +12,7 @@ const STATUSES: { value: OrderStatus; label: string }[] = [
   { value: 'PAID', label: 'Paid' },
   { value: 'PREPARING', label: 'Being prepared' },
   { value: 'READY', label: 'Ready' },
+  { value: 'OUT_FOR_DELIVERY', label: 'Out for delivery' },
   { value: 'COMPLETED', label: 'Completed' },
   { value: 'CANCELLED', label: 'Cancelled' },
 ]

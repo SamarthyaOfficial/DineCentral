@@ -68,6 +68,40 @@ public class Order {
     @Column(name = "paid_at")
     private Instant paidAt;
 
+    @Column(name = "fulfilment_type", nullable = false)
+    private String fulfilmentType = "PICKUP";
+
+    @Column(name = "delivery_address")
+    private String deliveryAddress;
+
+    @Column(name = "delivery_phone")
+    private String deliveryPhone;
+
+    @Column(name = "delivery_fee", nullable = false)
+    private BigDecimal deliveryFee = BigDecimal.ZERO;
+
+    @Column(name = "delivery_provider")
+    private String deliveryProvider;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "rider_id")
+    private User rider;
+
+    @Column(name = "delivery_external_id")
+    private String deliveryExternalId;
+
+    @Column(name = "delivery_status")
+    private String deliveryStatus;
+
+    @Column(name = "delivery_tracking_url")
+    private String deliveryTrackingUrl;
+
+    @Column(name = "out_for_delivery_at")
+    private Instant outForDeliveryAt;
+
+    @Column(name = "delivered_at")
+    private Instant deliveredAt;
+
     // cascade ALL: saving/deleting an Order saves/deletes its lines too (one aggregate).
     @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true)
     @OrderBy("id ASC")
@@ -87,12 +121,33 @@ public class Order {
     /** Adds a line with the price captured NOW, and keeps the total in sync. */
     public void addLine(Long menuItemId, String name, BigDecimal unitPrice, int quantity) {
         items.add(new OrderItem(this, menuItemId, name, unitPrice, quantity));
-        total = items.stream().map(OrderItem::lineTotal).reduce(BigDecimal.ZERO, BigDecimal::add);
+        recalculateTotal();
+    }
+
+    /** Food plus the delivery fee (if any). */
+    private void recalculateTotal() {
+        total = items.stream().map(OrderItem::lineTotal).reduce(deliveryFee, BigDecimal::add);
+    }
+
+    /** Turns this order into a home delivery. */
+    public void deliverTo(String address, String phone, BigDecimal fee, String provider) {
+        this.fulfilmentType = "DELIVERY";
+        this.deliveryAddress = address;
+        this.deliveryPhone = phone;
+        this.deliveryFee = fee;
+        this.deliveryProvider = provider;
+        recalculateTotal();
+    }
+
+    public boolean isDelivery() {
+        return "DELIVERY".equals(fulfilmentType);
     }
 
     /** The ONLY way to change status; illegal jumps throw. */
     public void moveTo(OrderStatus next) {
-        if (!status.canMoveTo(next)) {
+        boolean wrongRoute = (next == OrderStatus.OUT_FOR_DELIVERY && !isDelivery())
+                || (next == OrderStatus.COMPLETED && status == OrderStatus.READY && isDelivery());
+        if (!status.canMoveTo(next) || wrongRoute) {
             throw new BusinessRuleException("Cannot change order status from " + status + " to " + next);
         }
         status = next;
@@ -107,6 +162,46 @@ public class Order {
         this.paidAt = now;
     }
 
+    public void assignRider(User who) { this.rider = who; }
+
+    public void markOutForDelivery(Instant now) {
+        moveTo(OrderStatus.OUT_FOR_DELIVERY);
+        this.outForDeliveryAt = now;
+    }
+
+    public void markDelivered(Instant now) {
+        moveTo(OrderStatus.COMPLETED);
+        this.deliveredAt = now;
+    }
+
+    /** A delivery company accepted the job. */
+    public void externalDeliveryCreated(String externalId, String status, String trackingUrl) {
+        this.deliveryExternalId = externalId;
+        this.deliveryStatus = status;
+        this.deliveryTrackingUrl = trackingUrl;
+    }
+
+    public void externalDeliveryStatus(String status) { this.deliveryStatus = status; }
+
+    /** The delivery company cannot do it: our own riders take over. */
+    public void useOwnRiders() {
+        this.deliveryProvider = "OWN";
+        this.deliveryExternalId = null;
+        this.deliveryStatus = null;
+        this.deliveryTrackingUrl = null;
+    }
+
+    public String getFulfilmentType() { return fulfilmentType; }
+    public String getDeliveryAddress() { return deliveryAddress; }
+    public String getDeliveryPhone() { return deliveryPhone; }
+    public BigDecimal getDeliveryFee() { return deliveryFee; }
+    public String getDeliveryProvider() { return deliveryProvider; }
+    public User getRider() { return rider; }
+    public String getDeliveryExternalId() { return deliveryExternalId; }
+    public String getDeliveryStatus() { return deliveryStatus; }
+    public String getDeliveryTrackingUrl() { return deliveryTrackingUrl; }
+    public Instant getOutForDeliveryAt() { return outForDeliveryAt; }
+    public Instant getDeliveredAt() { return deliveredAt; }
     public Long getId() { return id; }
     public User getUser() { return user; }
     public Branch getBranch() { return branch; }

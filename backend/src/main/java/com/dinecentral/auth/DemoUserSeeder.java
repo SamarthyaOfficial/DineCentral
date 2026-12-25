@@ -45,6 +45,7 @@ public class DemoUserSeeder implements ApplicationRunner {
         seed("manager@dinecentral.local", "Jordan Lee", Role.MANAGER, null);
         seed("kitchen@dinecentral.local", "Sam Kumar", Role.KITCHEN, downtown);
         seed("staff@dinecentral.local", "Priya Nair", Role.STAFF, downtown);
+        seed("rider@dinecentral.local", "Ravi Singh", Role.RIDER, downtown);
         seed("customer@dinecentral.local", "Alex Carter", Role.CUSTOMER, null);
     }
 

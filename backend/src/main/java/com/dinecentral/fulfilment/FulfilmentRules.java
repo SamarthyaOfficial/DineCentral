@@ -24,7 +24,7 @@ public final class FulfilmentRules {
             case KITCHEN -> EnumSet.of(OrderStatus.PREPARING, OrderStatus.READY, OrderStatus.COMPLETED);
             case STAFF -> EnumSet.of(OrderStatus.COMPLETED);
             case MANAGER -> EnumSet.of(OrderStatus.PREPARING, OrderStatus.READY, OrderStatus.COMPLETED);
-            case CUSTOMER -> EnumSet.noneOf(OrderStatus.class);
+            case CUSTOMER, RIDER -> EnumSet.noneOf(OrderStatus.class); // riders use their own delivery actions
         };
     }
 

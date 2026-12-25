@@ -1,6 +1,7 @@
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { useAuth } from '../auth/AuthProvider'
 import AuthForm from '../components/AuthForm'
+import GoogleSignIn from '../components/GoogleSignIn'
 import { safeNext } from '../lib/safeNext'
 
 export default function LoginPage() {
@@ -10,6 +11,8 @@ export default function LoginPage() {
   const next = safeNext(params.get('next'))
 
   return (
+    <>
+    <div className="pt-2"><GoogleSignIn onSignedIn={() => navigate(next, { replace: true })} /></div>
     <AuthForm
       title="Log in"
       submitLabel="Log in"
@@ -26,5 +29,6 @@ export default function LoginPage() {
         </>
       }
     />
+    </>
   )
 }

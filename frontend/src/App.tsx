@@ -9,6 +9,7 @@ import PlainLayout from './components/PlainLayout'
 import ProtectedRoute from './components/ProtectedRoute'
 import RoleRoute from './components/RoleRoute'
 import WorkspaceShell from './components/WorkspaceShell'
+import RiderPage from './pages/workspace/RiderPage'
 import AccountPage from './pages/AccountPage'
 import ManagerOrdersPage from './pages/workspace/ManagerOrdersPage'
 import AssistantPage from './pages/AssistantPage'
@@ -65,6 +66,11 @@ export default function App() {
           <Route element={<RoleRoute allowed={['STAFF', 'MANAGER']} />}>
             <Route element={<WorkspaceShell />}>
               <Route path="/counter" element={<CounterPage />} />
+            </Route>
+          </Route>
+          <Route element={<RoleRoute allowed={['RIDER']} />}>
+            <Route element={<WorkspaceShell />}>
+              <Route path="/rider" element={<RiderPage />} />
             </Route>
           </Route>
           <Route element={<RoleRoute allowed={['KITCHEN', 'STAFF']} />}>

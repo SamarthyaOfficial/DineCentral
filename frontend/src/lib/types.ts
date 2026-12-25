@@ -36,7 +36,7 @@ export interface Branch {
 }
 
 // ---- Phase 2: auth, orders, payments (mirror the backend DTOs) ----
-export type Role = 'CUSTOMER' | 'KITCHEN' | 'STAFF' | 'MANAGER' // a union of exact string values
+export type Role = 'CUSTOMER' | 'KITCHEN' | 'STAFF' | 'MANAGER' | 'RIDER' // a union of exact string values
 
 export interface User {
   id: number
@@ -44,6 +44,7 @@ export interface User {
   fullName: string
   role: Role
   branchId: number | null // which branch an employee works at; null for customers and managers
+  googleLinked?: boolean
 }
 
 export interface AuthResponse {
@@ -52,7 +53,7 @@ export interface AuthResponse {
   user: User
 }
 
-export type OrderStatus = 'PENDING_PAYMENT' | 'PAID' | 'PREPARING' | 'READY' | 'COMPLETED' | 'CANCELLED'
+export type OrderStatus = 'PENDING_PAYMENT' | 'PAID' | 'PREPARING' | 'READY' | 'OUT_FOR_DELIVERY' | 'COMPLETED' | 'CANCELLED'
 
 export interface OrderLine {
   menuItemId: number
@@ -71,6 +72,14 @@ export interface Order {
   createdAt: string // ISO timestamp
   paidAt: string | null
   items: OrderLine[]
+  fulfilmentType?: 'PICKUP' | 'DELIVERY'
+  deliveryFee?: number
+  deliveryAddress?: string | null
+  deliveryPhone?: string | null
+  riderName?: string | null
+  trackingUrl?: string | null
+  outForDeliveryAt?: string | null
+  deliveredAt?: string | null
 }
 
 // The placeholder overview each role-locked area returns (real screens come in later phases).
@@ -87,6 +96,7 @@ export interface KitchenOrder {
   paidAt: string | null
   branchId: number
   items: { name: string; quantity: number }[]
+  fulfilmentType?: 'PICKUP' | 'DELIVERY'
 }
 
 // ---- Phase 5: staff time, employees, shifts ----
@@ -171,6 +181,7 @@ export interface CheckoutResponse {
 export interface CreateOrderPayload {
   branchId: number
   items: { menuItemId: number; quantity: number }[]
+  delivery?: { address: string; phone: string } // leave out for pick-up
 }
 
 /** One message in an order's chat (customer <-> kitchen). */
@@ -227,4 +238,25 @@ export interface OrderHistory {
   page: number
   totalPages: number
   totalOrders: number
+}
+
+export interface PublicConfig {
+  googleClientId: string | null
+  deliveryFee: number
+}
+
+export interface RiderDelivery {
+  id: number
+  status: OrderStatus
+  address: string
+  phone: string | null // only for the rider who took the order
+  total: number
+  branchName: string
+  mine: boolean
+  items: { name: string; quantity: number }[]
+}
+
+export interface RiderBoard {
+  open: RiderDelivery[]
+  mine: RiderDelivery[]
 }

@@ -28,7 +28,7 @@ export default function EmployeesPage() {
       const created = await createEmployee({
         email: String(f.get('email')),
         fullName: String(f.get('fullName')),
-        role: String(f.get('role')) as 'KITCHEN' | 'STAFF',
+        role: String(f.get('role')) as 'KITCHEN' | 'STAFF' | 'RIDER',
         branchId: Number(f.get('branchId')),
         password: String(f.get('password')),
         jobTitle: String(f.get('jobTitle') || '') || undefined,
@@ -90,6 +90,7 @@ export default function EmployeesPage() {
             <select name="role" className={input} defaultValue="KITCHEN">
               <option value="KITCHEN">Kitchen (cook)</option>
               <option value="STAFF">Counter staff</option>
+              <option value="RIDER">Delivery rider</option>
             </select>
           </label>
           <label>Branch

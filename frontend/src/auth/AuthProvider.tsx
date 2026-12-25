@@ -9,6 +9,7 @@ interface AuthApi {
   /** Logs in and returns the user. If `allowedRoles` is given and the account's REAL role is not in it, nothing is saved and an error is thrown. */
   signIn: (email: string, password: string, allowedRoles?: Role[]) => Promise<User>
   signUp: (email: string, password: string, fullName: string) => Promise<void>
+  signInWithGoogle: (credential: string) => Promise<void>
   signOut: () => void
 }
 
@@ -44,9 +45,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     saveSession({ token: res.token, user: res.user })
   }, [])
 
+  const signInWithGoogle = useCallback(async (credential: string) => {
+    const res = await api.loginWithGoogle(credential)
+    saveSession({ token: res.token, user: res.user })
+  }, [])
+
   const value = useMemo<AuthApi>(
-    () => ({ user: session?.user ?? null, signIn, signUp, signOut: clearSession }),
-    [session, signIn, signUp],
+    () => ({ user: session?.user ?? null, signIn, signUp, signInWithGoogle, signOut: clearSession }),
+    [session, signIn, signUp, signInWithGoogle],
   )
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }

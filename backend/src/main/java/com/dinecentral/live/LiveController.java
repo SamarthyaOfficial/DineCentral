@@ -46,6 +46,11 @@ public class LiveController {
         return open(OrderEventBroadcaster.branchTopic(fulfilment.resolveBranch(me, branchId)));
     }
 
+    @GetMapping(path = "/rider/stream", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
+    public SseEmitter riderStream(@AuthenticationPrincipal AuthUser me) {
+        return open(OrderEventBroadcaster.branchTopic(fulfilment.resolveBranch(me, null)));
+    }
+
     @GetMapping(path = "/orders/{id}/stream", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
     public SseEmitter orderStream(@AuthenticationPrincipal AuthUser me, @PathVariable Long id) {
         orderService.getMine(me.id(), id); // 404 unless it is YOUR order

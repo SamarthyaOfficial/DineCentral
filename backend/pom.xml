@@ -68,6 +68,12 @@
       <version>3.24.0</version>
     </dependency>
 
+    <!-- Verifies the signed identity token that "Sign in with Google" hands to the browser -->
+    <dependency>
+      <groupId>org.springframework.security</groupId>
+      <artifactId>spring-security-oauth2-jose</artifactId>
+    </dependency>
+
     <!-- JJWT: create and verify signed JSON Web Tokens -->
     <dependency>
       <groupId>io.jsonwebtoken</groupId>

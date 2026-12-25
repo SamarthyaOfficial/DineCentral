@@ -5,5 +5,6 @@ public enum Role {
     CUSTOMER,
     KITCHEN,
     STAFF,
-    MANAGER
+    MANAGER,
+    RIDER
 }

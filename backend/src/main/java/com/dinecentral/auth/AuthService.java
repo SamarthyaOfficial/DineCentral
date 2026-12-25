@@ -7,6 +7,7 @@ import com.dinecentral.common.UnauthorizedException;
 import com.dinecentral.user.Role;
 import com.dinecentral.user.User;
 import com.dinecentral.user.UserRepository;
+import java.util.UUID;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -17,8 +18,10 @@ public class AuthService {
     private final UserRepository users;
     private final PasswordEncoder encoder;
     private final JwtService jwt;
+    private final GoogleTokenVerifier google;
 
-    public AuthService(UserRepository users, PasswordEncoder encoder, JwtService jwt) {
+    public AuthService(UserRepository users, PasswordEncoder encoder, JwtService jwt, GoogleTokenVerifier google) {
+        this.google = google;
         this.users = users;
         this.encoder = encoder;
         this.jwt = jwt;
@@ -43,6 +46,41 @@ public class AuthService {
                 .filter(User::isActive) // deactivated employees get the same generic error
                 .filter(u -> encoder.matches(req.password(), u.getPasswordHash()))
                 .orElseThrow(() -> new UnauthorizedException("Invalid email or password"));
+        return toResponse(user);
+    }
+
+    /**
+     * "Sign in with Google" (customers only). Finds the account by Google's permanent id, else by email,
+     * else creates a new customer.
+     *
+     * When an existing PASSWORD account is first linked, its password is replaced with an unusable one.
+     * Why: we do not verify email addresses at sign-up, so someone could have registered with another
+     * person's address and waited; Google proves who really owns it, and the old password must stop working.
+     */
+    @Transactional
+    public AuthResponse googleLogin(String credential) {
+        GoogleTokenVerifier.Identity who = google.verify(credential)
+                .orElseThrow(() -> new UnauthorizedException("Google sign-in failed. Please try again."));
+        String email = who.email().trim().toLowerCase();
+        User user = users.findByGoogleSub(who.subject()).or(() -> users.findByEmailIgnoreCase(email)).orElse(null);
+        if (user == null) {
+            String name = who.name().length() > 100 ? who.name().substring(0, 100) : who.name();
+            user = new User(email, encoder.encode(UUID.randomUUID().toString()), name, Role.CUSTOMER);
+            user.linkGoogle(who.subject());
+            return toResponse(users.save(user));
+        }
+        if (user.getRole() != Role.CUSTOMER) {
+            throw new UnauthorizedException("Restaurant accounts sign in with their password, not with Google.");
+        }
+        if (!user.isActive()) {
+            throw new UnauthorizedException("This account is not active");
+        }
+        if (user.getGoogleSub() == null) {
+            user.linkGoogle(who.subject());
+            user.changePasswordHash(encoder.encode(UUID.randomUUID().toString()));
+        } else if (!user.getGoogleSub().equals(who.subject())) {
+            throw new UnauthorizedException("This email is linked to a different Google account");
+        }
         return toResponse(user);
     }
 

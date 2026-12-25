@@ -37,6 +37,18 @@ app:
       base-url: ${ASSISTANT_BASE_URL:}
       api-key: ${ASSISTANT_API_KEY:}
       model: ${ASSISTANT_MODEL:}
+  google:
+    # The OAuth client id of "Sign in with Google" (public, not a secret). Empty hides the button.
+    client-id: ${GOOGLE_CLIENT_ID:}
+  delivery:
+    fee: ${DELIVERY_FEE:3.50}
+    # "own" = our riders. "doordash" = DoorDash Drive (needs the three keys below; test keys send no real rider).
+    provider: ${DELIVERY_PROVIDER:own}
+    doordash:
+      developer-id: ${DOORDASH_DEVELOPER_ID:}
+      key-id: ${DOORDASH_KEY_ID:}
+      signing-secret: ${DOORDASH_SIGNING_SECRET:}
+      pickup-address: ${DOORDASH_PICKUP_ADDRESS:}
   seed-demo-users: ${APP_SEED_DEMO_USERS:true}
   demo-password: ${APP_DEMO_PASSWORD:Password123!}
 

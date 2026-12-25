@@ -62,10 +62,14 @@ export default function CounterPage() {
                 ))}
               </ul>
               <OrderChat orderId={o.id} viewer="staff" />
+              {o.fulfilmentType === 'DELIVERY' ? (
+                <p className="mt-3 text-sm font-medium text-orange-700">🛵 Delivery: hand it to the rider</p>
+              ) : (
               <button type="button" data-track="counter-complete" disabled={busy === o.id} onClick={() => void handOver(o)}
                 className="btn-3d mt-3 w-full rounded-lg bg-orange-600 py-2 font-medium text-white hover:bg-orange-700 disabled:opacity-60">
                 Handed to customer
               </button>
+              )}
             </article>
           </li>
         ))}

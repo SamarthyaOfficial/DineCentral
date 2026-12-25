@@ -14,13 +14,13 @@ import org.springframework.stereotype.Repository;
  * here because reports are "questions about many rows", which SQL answers in one query, far more
  * efficiently than loading every order into Java objects.
  *
- * What counts as a SALE: an order that has been paid (PAID, PREPARING, READY or COMPLETED).
+ * What counts as a SALE: an order that has been paid (PAID, PREPARING, READY, OUT_FOR_DELIVERY or COMPLETED).
  * Unpaid and cancelled orders never count. branch = 0 means "all branches".
  */
 @Repository
 public class DashboardRepository {
 
-    private static final String SOLD = "o.status IN ('PAID','PREPARING','READY','COMPLETED') AND o.paid_at >= :from AND o.paid_at < :to"
+    private static final String SOLD = "o.status IN ('PAID','PREPARING','READY','OUT_FOR_DELIVERY','COMPLETED') AND o.paid_at >= :from AND o.paid_at < :to"
             + " AND (:branch = 0 OR o.branch_id = :branch)";
 
     private final JdbcClient jdbc;
@@ -49,7 +49,7 @@ public class DashboardRepository {
     /** Every branch, even one with no sales (LEFT JOIN), so the comparison always lists them all. */
     public List<BranchSales> branchSales(Instant from, Instant to) {
         return jdbc.sql("SELECT b.id, b.name, count(o.id) AS orders, coalesce(sum(o.total), 0) AS revenue FROM branches b "
-                        + "LEFT JOIN orders o ON o.branch_id = b.id AND o.status IN ('PAID','PREPARING','READY','COMPLETED') "
+                        + "LEFT JOIN orders o ON o.branch_id = b.id AND o.status IN ('PAID','PREPARING','READY','OUT_FOR_DELIVERY','COMPLETED') "
                         + "AND o.paid_at >= :from AND o.paid_at < :to GROUP BY b.id, b.name ORDER BY b.name")
                 .param("from", java.sql.Timestamp.from(from)).param("to", java.sql.Timestamp.from(to))
                 .query((rs, n) -> new BranchSales(rs.getLong("id"), rs.getString("name"), rs.getLong("orders"), rs.getBigDecimal("revenue")))

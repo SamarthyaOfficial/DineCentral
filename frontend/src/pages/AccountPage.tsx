@@ -104,6 +104,12 @@ export default function AccountPage() {
           <button type="submit" className={`mt-3 ${button}`} disabled={!name.trim() || name.trim() === user.fullName}>Save name</button>
         </form>
 
+        {user.googleLinked ? (
+          <section className="card-3d rounded-xl border border-gray-200 p-4">
+            <h2 className="text-lg font-semibold">Sign-in</h2>
+            <p className="mt-3 text-sm text-gray-600">You sign in with Google, so there is no password to manage here.</p>
+          </section>
+        ) : (
         <form onSubmit={(e) => { e.preventDefault(); void savePassword() }} className="card-3d rounded-xl border border-gray-200 p-4">
           <h2 className="text-lg font-semibold">Password</h2>
           <label htmlFor="account-current" className="mt-3 block text-sm">Current password</label>
@@ -114,6 +120,7 @@ export default function AccountPage() {
             onChange={(e) => setNext(e.target.value)} className={input} />
           <button type="submit" className={`mt-3 ${button}`} disabled={!current || next.length < 8}>Change password</button>
         </form>
+        )}
       </div>
     </div>
   )

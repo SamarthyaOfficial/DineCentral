@@ -35,7 +35,7 @@ public class ChatService {
 
     public static final int MAX_LENGTH = 300;
     public static final int MAX_MESSAGES_PER_ORDER = 100;
-    private static final Set<OrderStatus> OPEN = EnumSet.of(OrderStatus.PAID, OrderStatus.PREPARING, OrderStatus.READY);
+    private static final Set<OrderStatus> OPEN = EnumSet.of(OrderStatus.PAID, OrderStatus.PREPARING, OrderStatus.READY, OrderStatus.OUT_FOR_DELIVERY);
 
     private final OrderRepository orders;
     private final OrderMessageRepository messages;
@@ -105,6 +105,10 @@ public class ChatService {
             if (me.role() != Role.MANAGER && !order.getBranch().getId().equals(staff.getBranchId())) {
                 throw notFound(orderId);
             }
+        }
+        // A rider may join only the order they are delivering.
+        if (me.role() == Role.RIDER && (order.getRider() == null || !order.getRider().getId().equals(me.id()))) {
+            throw notFound(orderId);
         }
         // Unpaid and cancelled orders have no chat: nobody is cooking anything yet.
         if (!order.getStatus().isPaidOrBeyond()) {

@@ -41,19 +41,21 @@ public class OrderService {
     private final BranchRepository branches;
     private final UserRepository users;
     private final PaymentGateway payments;
+    private final com.dinecentral.delivery.DeliverySettings delivery;
     private final Clock clock;
     private final TransactionTemplate tx;
     private final ApplicationEventPublisher events;
     private final String frontendUrl;
 
     public OrderService(OrderRepository orders, MenuItemRepository menuItems, BranchRepository branches,
-                        UserRepository users, PaymentGateway payments, Clock clock,
+                        UserRepository users, PaymentGateway payments, com.dinecentral.delivery.DeliverySettings delivery, Clock clock,
                         TransactionTemplate tx, ApplicationEventPublisher events, @Value("${app.frontend-url}") String frontendUrl) {
         this.orders = orders;
         this.menuItems = menuItems;
         this.branches = branches;
         this.users = users;
         this.payments = payments;
+        this.delivery = delivery;
         this.clock = clock;
         this.tx = tx;
         this.events = events;
@@ -93,6 +95,10 @@ public class OrderService {
             order.addLine(item.getId(), item.getName(), item.getPrice(), qty);
         });
 
+        if (req.delivery() != null) {
+            order.deliverTo(req.delivery().address().strip(), req.delivery().phone().strip(), delivery.fee(), delivery.provider());
+        }
+
         return OrderDto.from(orders.save(order));
     }
 
@@ -110,7 +116,10 @@ public class OrderService {
 
         List<CheckoutRequest.Line> lines = order.getItems().stream()
                 .map(i -> new CheckoutRequest.Line(i.getItemName(), toCents(i.getUnitPrice()), i.getQuantity()))
-                .toList();
+                .collect(Collectors.toCollection(java.util.ArrayList::new));
+        if (order.getDeliveryFee().signum() > 0) {
+            lines.add(new CheckoutRequest.Line("Delivery fee", toCents(order.getDeliveryFee()), 1));
+        }
         String success = frontendUrl + "/checkout/success?order=" + orderId + "&session_id={CHECKOUT_SESSION_ID}";
         String cancel = frontendUrl + "/checkout/cancelled?order=" + orderId;
 
@@ -168,10 +177,18 @@ public class OrderService {
         if (order.getStatus() == OrderStatus.COMPLETED) {
             return OrderDto.from(order);
         }
-        if (order.getStatus() != OrderStatus.READY) {
-            throw new BusinessRuleException("Your order is not ready for pick-up yet");
+        // A delivery is received once the rider has it on the road; a pick-up once it is ready at the counter.
+        if (order.isDelivery()) {
+            if (order.getStatus() != OrderStatus.OUT_FOR_DELIVERY) {
+                throw new BusinessRuleException("Your order is not out for delivery yet");
+            }
+            order.markDelivered(Instant.now(clock));
+        } else {
+            if (order.getStatus() != OrderStatus.READY) {
+                throw new BusinessRuleException("Your order is not ready for pick-up yet");
+            }
+            order.moveTo(OrderStatus.COMPLETED);
         }
-        order.moveTo(OrderStatus.COMPLETED);
         events.publishEvent(new OrderChangedEvent(order.getId(), order.getBranch().getId(), userId, OrderStatus.COMPLETED));
         return OrderDto.from(order);
     }

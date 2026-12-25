@@ -2,6 +2,7 @@ package com.dinecentral.fulfilment;
 
 import com.dinecentral.auth.AuthUser;
 import com.dinecentral.common.BadRequestException;
+import com.dinecentral.common.BusinessRuleException;
 import com.dinecentral.common.NotFoundException;
 import com.dinecentral.order.Order;
 import com.dinecentral.order.OrderChangedEvent;
@@ -85,6 +86,9 @@ public class FulfilmentService {
         }
         if (order.getStatus() == target) {
             return KitchenOrderDto.from(order);
+        }
+        if (target == OrderStatus.COMPLETED && order.isDelivery() && me.role() != Role.MANAGER) {
+            throw new BusinessRuleException("A delivery order is completed by the rider");
         }
         order.moveTo(target); // throws BusinessRuleException (422) for an illegal jump
         events.publishEvent(new OrderChangedEvent(order.getId(), order.getBranch().getId(), order.getUser().getId(), target));

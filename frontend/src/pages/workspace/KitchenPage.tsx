@@ -100,7 +100,12 @@ export default function KitchenPage() {
                       </ul>
                       <OrderChat orderId={o.id} viewer="staff"
                         onOpen={() => setWaiting((w) => { const n = new Set(w); n.delete(o.id); return n })} />
-                      {col.next && (
+                      {o.fulfilmentType === 'DELIVERY' && (
+                        <p className="mt-2 text-sm font-medium text-orange-700">
+                          🛵 Delivery{o.status === 'READY' ? ': waiting for the rider' : ''}
+                        </p>
+                      )}
+                      {col.next && !(col.next.to === 'COMPLETED' && o.fulfilmentType === 'DELIVERY') && (
                         <button type="button" data-track="kitchen-advance" disabled={busy === o.id}
                           onClick={() => void move(o, col.next!.to)}
                           className="btn-3d mt-3 w-full rounded-lg bg-orange-600 py-2 font-medium text-white hover:bg-orange-700 disabled:opacity-60">
