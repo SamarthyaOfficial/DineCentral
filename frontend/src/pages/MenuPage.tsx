@@ -33,7 +33,9 @@ export default function MenuPage() {
         {current ? current.name : 'Full menu'}
       </h1>
 
-      <nav aria-label="Categories" className="mt-3 flex flex-wrap gap-2">
+      {/* Categories on the left, veg / non-veg on the right of the same row (it wraps under only on narrow screens). */}
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+      <nav aria-label="Categories" className="flex flex-wrap gap-2">
         <Link to="/menu" data-track="category-filter" className={pill(!slug)}>
           All
         </Link>
@@ -57,8 +59,9 @@ export default function MenuPage() {
         })}
       </nav>
 
-      <div className="mt-3">
+      <div className="ml-auto">
         <DietToggle />
+      </div>
       </div>
 
       <StatusMessage loading={items.loading} error={items.error} />

@@ -32,7 +32,7 @@ export default function CheckoutSuccessPage() {
   }, [order, cart])
 
   return (
-    <div className="max-w-xl">
+    <div className="mx-auto max-w-2xl">
       <h1 className="text-2xl font-bold">Payment</h1>
       <StatusMessage loading={loading} error={error} />
       {order && (

@@ -27,7 +27,7 @@ export default function HomePage() {
           Browse by category
         </h2>
         <StatusMessage loading={loading} error={error} />
-        <ul className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
+        <ul className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6">
           {categories?.map((c) => (
             <li key={c.id}>
               <Link

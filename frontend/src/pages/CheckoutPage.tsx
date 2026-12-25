@@ -49,7 +49,7 @@ export default function CheckoutPage() {
   }
 
   return (
-    <div className="max-w-xl">
+    <div className="mx-auto max-w-2xl">
       <h1 className="text-2xl font-bold">Checkout</h1>
 
       <section aria-labelledby="summary-heading" className="mt-4">

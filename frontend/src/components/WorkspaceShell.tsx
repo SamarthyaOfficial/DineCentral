@@ -37,7 +37,7 @@ export default function WorkspaceShell() {
   return (
     <div className="min-h-screen">
       <header className="border-b border-gray-200">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-4 p-4">
+        <div className="mx-auto w-full max-w-[1920px] flex flex-wrap items-center gap-4 px-4 py-4 sm:px-8 lg:px-12">
           <Logo />
           <span className="rounded-full bg-orange-100 px-3 py-0.5 text-sm font-medium text-orange-800" id="workspace-title">
             {shell.title}
@@ -67,7 +67,7 @@ export default function WorkspaceShell() {
           </div>
         </div>
       </header>
-      <main id="main" className="mx-auto max-w-6xl overflow-x-clip p-4">
+      <main id="main" className="mx-auto w-full max-w-[1920px] overflow-x-clip px-4 py-4 sm:px-8 lg:px-12">
         <PageTransition />
       </main>
     </div>

@@ -41,6 +41,10 @@ services:
       # Optional: lets Claude word the food assistant's answers. Leave empty to use the built-in rules only.
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
       ANTHROPIC_MODEL: ${ANTHROPIC_MODEL:-claude-opus-5-5}
+      # Or a free-tier provider instead (see .env.example):
+      ASSISTANT_BASE_URL: ${ASSISTANT_BASE_URL:-}
+      ASSISTANT_API_KEY: ${ASSISTANT_API_KEY:-}
+      ASSISTANT_MODEL: ${ASSISTANT_MODEL:-}
     ports:
       - "${BACKEND_PORT:-8080}:8080"
 

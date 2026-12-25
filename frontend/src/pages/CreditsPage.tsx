@@ -13,7 +13,7 @@ interface Credit {
 export default function CreditsPage() {
   const list = credits as Credit[]
   return (
-    <div className="max-w-3xl">
+    <div className="mx-auto max-w-4xl">
       <h1 className="text-3xl font-bold">Photo credits</h1>
       <p className="mt-2 text-gray-600">
         Dish photographs are from{' '}

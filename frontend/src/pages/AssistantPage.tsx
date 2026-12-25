@@ -73,14 +73,14 @@ export default function AssistantPage() {
   }
 
   return (
-    <div className="max-w-3xl">
+    <div className="mx-auto max-w-4xl">
       <h1 className="text-2xl font-bold">Food assistant</h1>
       <p className="mt-1 text-gray-600">
         Tell us about any health condition or allergy, and we suggest dishes from our menu that fit.
       </p>
 
       <p id="assistant-disclaimer" role="note" className="mt-3 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
-        {disclaimer} When the AI helper is switched on, what you type here is sent to Anthropic to write the answer.
+        {disclaimer} When the AI helper is switched on, what you type here is sent to an outside AI service to write the answer.
       </p>
 
       <fieldset className="mt-4">

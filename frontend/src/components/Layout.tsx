@@ -20,7 +20,7 @@ export default function Layout() {
         Skip to content
       </a>
       <header className="border-b border-gray-200">
-        <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-4 p-4">
+        <div className="mx-auto w-full max-w-[1920px] flex flex-wrap items-center gap-4 px-4 py-4 sm:px-8 lg:px-12">
           <Link to="/store" id="nav-home" data-track="nav-home" aria-label="DineCentral, home">
             <Logo />
           </Link>
@@ -74,10 +74,10 @@ export default function Layout() {
           </div>
         </div>
       </header>
-      <main id="main" className="mx-auto max-w-5xl overflow-x-clip p-4">
+      <main id="main" className="mx-auto w-full max-w-[1920px] overflow-x-clip px-4 py-4 sm:px-8 lg:px-12">
         <PageTransition />
       </main>
-      <footer className="mx-auto max-w-5xl p-4 text-xs text-gray-500">
+      <footer className="mx-auto w-full max-w-[1920px] px-4 py-4 text-xs text-gray-500 sm:px-8 lg:px-12">
         <Link to="/credits" id="nav-credits" data-track="nav-credits" className="hover:underline">Photo credits</Link>
       </footer>
     </div>

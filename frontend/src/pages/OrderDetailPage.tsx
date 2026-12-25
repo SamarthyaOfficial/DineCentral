@@ -51,7 +51,7 @@ export default function OrderDetailPage() {
   const finished = order?.status === 'COMPLETED' || order?.status === 'CANCELLED'
 
   return (
-    <div className="max-w-xl">
+    <div className="mx-auto max-w-2xl">
       <p className="text-sm">
         <Link to="/orders" className="text-orange-700 hover:underline">← All orders</Link>
       </p>

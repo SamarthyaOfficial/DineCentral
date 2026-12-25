@@ -32,6 +32,11 @@ app:
     # https://console.anthropic.com) Claude words the answers, choosing only among dishes our rules already approved.
     api-key: ${ANTHROPIC_API_KEY:}
     model: ${ANTHROPIC_MODEL:claude-opus-5-5}
+    # Alternative to Claude, used only when there is no Anthropic key: any "OpenAI-compatible" provider (Groq, Gemini...).
+    compatible:
+      base-url: ${ASSISTANT_BASE_URL:}
+      api-key: ${ASSISTANT_API_KEY:}
+      model: ${ASSISTANT_MODEL:}
   seed-demo-users: ${APP_SEED_DEMO_USERS:true}
   demo-password: ${APP_DEMO_PASSWORD:Password123!}
 

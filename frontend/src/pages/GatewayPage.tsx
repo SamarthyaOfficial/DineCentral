@@ -26,7 +26,7 @@ export default function GatewayPage() {
   const { user, signOut } = useAuth()
 
   return (
-    <main id="main" className="hero-glow relative mx-auto flex min-h-screen max-w-4xl flex-col justify-center p-6">
+    <main id="main" className="hero-glow relative flex min-h-screen w-full flex-col justify-center p-6 sm:px-12">
       <div className="absolute right-4 top-4">
         <ThemeToggle />
       </div>
@@ -57,7 +57,7 @@ export default function GatewayPage() {
       )}
 
       <h2 className="mt-10 text-center text-2xl font-semibold">Who are you?</h2>
-      <ul className="mt-6 grid gap-4 sm:grid-cols-3">
+      <ul className="mx-auto mt-6 grid w-full max-w-6xl gap-4 sm:grid-cols-3">
         {DOORS.map((d) => (
           <li key={d.id}>
             <Link to={d.to} id={d.id} data-track={d.id}
