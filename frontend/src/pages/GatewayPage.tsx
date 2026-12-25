@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import { useAuth } from '../auth/AuthProvider'
+import ThemeToggle from '../components/ThemeToggle'
 import { homeFor, roleLabel } from '../lib/roles'
 
 interface Door {
@@ -25,6 +26,9 @@ export default function GatewayPage() {
 
   return (
     <main id="main" className="mx-auto flex min-h-screen max-w-4xl flex-col justify-center p-6">
+      <div className="absolute right-4 top-4">
+        <ThemeToggle />
+      </div>
       <p className="text-center text-4xl">🍽️</p>
       <h1 className="mt-2 text-center text-4xl font-bold">DineCentral</h1>
       <p className="mt-2 text-center text-gray-600">One platform for every branch of the restaurant.</p>

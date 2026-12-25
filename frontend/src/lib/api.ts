@@ -63,12 +63,14 @@ export const fetchCategories = () => request<Category[]>('GET', '/api/categories
 export interface ItemFilters {
   category?: string
   q?: string
+  diet?: 'veg' | 'nonveg' // leave out for "everything"
 }
 
 export function fetchItems(filters: ItemFilters = {}): Promise<MenuItem[]> {
   const params = new URLSearchParams() // builds ?category=pizza&q=chicken and escapes safely
   if (filters.category) params.set('category', filters.category)
   if (filters.q) params.set('q', filters.q)
+  if (filters.diet) params.set('diet', filters.diet)
   const qs = params.toString()
   return request<MenuItem[]>('GET', `/api/menu-items${qs ? `?${qs}` : ''}`)
 }

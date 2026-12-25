@@ -34,7 +34,7 @@ export default function SearchBar({ large = false, initial = '' }: { large?: boo
         id="search-submit"
         type="submit"
         data-track="search-submit"
-        className={`rounded-lg bg-orange-600 px-4 font-medium text-white hover:bg-orange-700 ${large ? 'py-3' : 'py-1.5'}`}
+        className={`rounded-lg btn-3d bg-orange-600 px-4 font-medium text-white hover:bg-orange-700 ${large ? 'py-3' : 'py-1.5'}`}
       >
         Search
       </button>

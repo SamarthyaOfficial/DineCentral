@@ -27,7 +27,7 @@ export default function AddToCartButton({ item }: { item: MenuItem }) {
       data-track="add-to-cart"
       aria-label={`Add ${item.name} to cart`}
       onClick={onClick}
-      className="rounded-lg bg-orange-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-orange-700"
+      className="rounded-lg btn-3d bg-orange-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-orange-700"
     >
       Add to cart
     </button>

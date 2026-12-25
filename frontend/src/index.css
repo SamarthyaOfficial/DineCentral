@@ -1,1 +1,112 @@
 @import "tailwindcss";
+
+/* ------------------------------------------------------------------
+   THEMES
+   Tailwind colours are CSS variables (--color-gray-200, ...). Dark mode swaps the values of the
+   ones we use, so every existing class (border-gray-200, text-gray-600, bg-red-50...) turns dark
+   at once, without editing each component. The "dark" class is put on <html> by ThemeProvider.
+   ------------------------------------------------------------------ */
+:root {
+  --page-bg: #faf6f1;
+  --page-fg: #1f2430;
+  --card-bg: #ffffff;
+  --card-edge: rgba(255, 255, 255, 0.9); /* the thin light edge at the top of a raised card */
+  --shadow-rgb: 60, 40, 20;
+  --btn-edge: #9a3412;
+}
+
+html.dark {
+  color-scheme: dark; /* native form controls and scrollbars go dark too */
+  --page-bg: #0f1218;
+  --page-fg: #e8ebf0;
+  --card-bg: #171b24;
+  --card-edge: rgba(255, 255, 255, 0.07);
+  --shadow-rgb: 0, 0, 0;
+
+  --color-gray-50: #1c212b;
+  --color-gray-100: #232936;
+  --color-gray-200: #2f3645;
+  --color-gray-300: #444c5e;
+  --color-gray-500: #9aa3b2;
+  --color-gray-600: #b3bbc8;
+  --color-gray-700: #cbd2dc;
+  --color-gray-800: #e1e5eb;
+
+  --color-orange-50: #2a1c12;
+  --color-orange-100: #3b2415;
+  --color-orange-700: #fb923c; /* links and hover colour: brighter so they read on dark */
+  --color-orange-800: #fdba74;
+
+  --color-red-50: #3a1719;
+  --color-red-100: #4a1d20;
+  --color-red-700: #fca5a5;
+  --color-red-800: #fecaca;
+  --color-green-50: #12301f;
+  --color-green-100: #14432a;
+  --color-green-200: #1f5133;
+  --color-green-700: #86efac;
+  --color-green-800: #bbf7d0;
+  --color-yellow-100: #3b3210;
+  --color-yellow-800: #fde68a;
+  --color-blue-100: #172554;
+  --color-blue-800: #bfdbfe;
+  --color-indigo-100: #23205e;
+  --color-indigo-800: #c7d2fe;
+}
+
+body {
+  background: var(--page-bg);
+  color: var(--page-fg);
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+input, select, textarea {
+  background: var(--card-bg);
+  color: var(--page-fg);
+}
+
+/* ------------------------------------------------------------------
+   3D-STYLE SURFACES
+   Depth is an illusion made from: a thin light edge on top, several soft shadows stacked at
+   different distances, and a small lift on hover. No real 3D graphics, so it stays fast.
+   ------------------------------------------------------------------ */
+.card-3d {
+  background: var(--card-bg);
+  box-shadow:
+    inset 0 1px 0 var(--card-edge),
+    0 1px 2px rgba(var(--shadow-rgb), 0.08),
+    0 4px 8px rgba(var(--shadow-rgb), 0.08),
+    0 12px 24px rgba(var(--shadow-rgb), 0.08);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+/* The raised "keycap" look for primary buttons: a solid darker edge underneath that squashes when pressed. */
+.btn-3d {
+  box-shadow: 0 4px 0 var(--btn-edge), 0 8px 14px rgba(var(--shadow-rgb), 0.25);
+  transition: transform 0.08s ease, box-shadow 0.08s ease, background-color 0.15s ease;
+}
+.btn-3d:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 var(--btn-edge), 0 2px 6px rgba(var(--shadow-rgb), 0.25);
+}
+.btn-3d:disabled {
+  box-shadow: none;
+}
+
+/* Hover lift only on devices that really hover (not touch screens), and never with "reduce motion". */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .card-3d:hover {
+    transform: perspective(900px) translateY(-4px) rotateX(1.5deg);
+    box-shadow:
+      inset 0 1px 0 var(--card-edge),
+      0 2px 4px rgba(var(--shadow-rgb), 0.1),
+      0 10px 20px rgba(var(--shadow-rgb), 0.12),
+      0 24px 40px rgba(var(--shadow-rgb), 0.14);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body, .card-3d, .btn-3d {
+    transition: none;
+  }
+}

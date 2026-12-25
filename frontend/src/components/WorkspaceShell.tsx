@@ -1,6 +1,8 @@
-import { Link, NavLink, Outlet } from 'react-router-dom'
+import { Link, NavLink } from 'react-router-dom'
 import { useAuth } from '../auth/AuthProvider'
 import { roleLabel } from '../lib/roles'
+import PageTransition from './PageTransition'
+import ThemeToggle from './ThemeToggle'
 
 interface NavItem {
   to: string
@@ -31,6 +33,7 @@ export default function WorkspaceShell({ title, nav }: { title: string; nav: Nav
             ))}
           </nav>
           <div className="ml-auto flex items-center gap-3 text-sm">
+            <ThemeToggle />
             {user && (
               <span className="text-gray-600" id="workspace-user">
                 {user.fullName} · {roleLabel(user.role)}
@@ -45,8 +48,8 @@ export default function WorkspaceShell({ title, nav }: { title: string; nav: Nav
           </div>
         </div>
       </header>
-      <main id="main" className="mx-auto max-w-6xl p-4">
-        <Outlet />
+      <main id="main" className="mx-auto max-w-6xl overflow-x-clip p-4">
+        <PageTransition />
       </main>
     </div>
   )

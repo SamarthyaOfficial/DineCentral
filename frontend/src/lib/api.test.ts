@@ -17,3 +17,17 @@ describe('describeProblem', () => {
     expect(describeProblem(404, null).message).toBe('Not found')
   })
 })
+
+describe('fetchItems', () => {
+  it('sends only the filters that were given', async () => {
+    const { vi } = await import('vitest')
+    const { fetchItems } = await import('./api')
+    const spy = vi.fn().mockResolvedValue({ ok: true, json: async () => [] })
+    vi.stubGlobal('fetch', spy)
+    await fetchItems({ category: 'pizza', diet: 'veg' })
+    await fetchItems({})
+    expect(spy.mock.calls[0][0]).toBe('/api/menu-items?category=pizza&diet=veg')
+    expect(spy.mock.calls[1][0]).toBe('/api/menu-items')
+    vi.unstubAllGlobals()
+  })
+})

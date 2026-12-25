@@ -58,7 +58,7 @@ export default function AuthForm({ title, submitLabel, fullNameField = false, fo
           </p>
         )}
         <button type="submit" id="auth-submit" data-track="auth-submit" disabled={busy}
-          className="w-full rounded-lg bg-orange-600 py-2 font-medium text-white hover:bg-orange-700 disabled:opacity-60">
+          className="w-full rounded-lg btn-3d bg-orange-600 py-2 font-medium text-white hover:bg-orange-700 disabled:opacity-60">
           {busy ? 'Please wait…' : submitLabel}
         </button>
       </form>

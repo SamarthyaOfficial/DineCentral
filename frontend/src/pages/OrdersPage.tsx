@@ -20,7 +20,7 @@ export default function OrdersPage() {
       <ul className="mt-4 space-y-3">
         {data?.map((o) => (
           <li key={o.id}>
-            <article id={`order-${o.id}`} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-gray-200 p-4">
+            <article id={`order-${o.id}`} className="flex flex-wrap items-center justify-between gap-2 card-3d rounded-lg border border-gray-200 p-4">
               <div>
                 <Link to={`/orders/${o.id}`} data-track="order-link" className="font-semibold hover:underline">
                   Order #{o.id}

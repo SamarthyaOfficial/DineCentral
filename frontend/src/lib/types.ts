@@ -15,6 +15,9 @@ export interface MenuItem {
   vegetarian: boolean
   categorySlug: string
   categoryName: string
+  emoji: string | null // draws the placeholder art
+  imageUrl: string | null // path of a real photo, or null for the placeholder
+  details: string | null // longer "what is this dish" text
 }
 
 export interface Branch {

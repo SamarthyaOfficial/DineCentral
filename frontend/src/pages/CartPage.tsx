@@ -21,7 +21,7 @@ export default function CartPage() {
   return (
     <div>
       <h1 className="text-2xl font-bold">Your cart</h1>
-      <ul className="mt-4 divide-y divide-gray-200 rounded-lg border border-gray-200">
+      <ul className="mt-4 divide-y divide-gray-200 card-3d rounded-lg border border-gray-200">
         {cart.lines.map((l) => (
           <li key={l.itemId} id={`cart-line-${l.itemId}`} className="flex flex-wrap items-center gap-3 p-3">
             <Link to={`/items/${l.itemId}`} className="flex-1 font-medium hover:underline">
@@ -69,7 +69,7 @@ export default function CartPage() {
           id="checkout-button"
           data-track="checkout-button"
           onClick={() => track('begin_checkout', { item_count: cart.count, total: cart.total })}
-          className="inline-block rounded-lg bg-orange-600 px-5 py-2 font-medium text-white hover:bg-orange-700"
+          className="inline-block rounded-lg btn-3d bg-orange-600 px-5 py-2 font-medium text-white hover:bg-orange-700"
         >
           Checkout
         </Link>

@@ -31,7 +31,7 @@ export default function HomePage() {
                 to={`/category/${c.slug}`}
                 id={`category-${c.slug}`}
                 data-track="category-tile"
-                className="flex items-center gap-3 rounded-lg border border-gray-200 p-4 hover:bg-orange-50"
+                className="flex items-center gap-3 card-3d rounded-lg border border-gray-200 p-4 hover:bg-orange-50"
               >
                 <span aria-hidden="true" className="text-3xl">
                   {c.emoji}

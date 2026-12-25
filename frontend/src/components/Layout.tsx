@@ -1,7 +1,9 @@
-import { Link, Outlet, useLocation } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import { useAuth } from '../auth/AuthProvider'
 import { useCart } from '../cart/CartProvider'
+import PageTransition from './PageTransition'
 import SearchBar from './SearchBar'
+import ThemeToggle from './ThemeToggle'
 
 /** Page frame shared by every route. <Outlet /> is where the current page renders. */
 export default function Layout() {
@@ -38,6 +40,7 @@ export default function Layout() {
             </div>
           )}
           <div className="ml-auto flex items-center gap-3 text-sm">
+            <ThemeToggle />
             {user ? (
               <>
                 <Link to="/orders" id="nav-orders" data-track="nav-orders" className="hover:underline">
@@ -67,8 +70,8 @@ export default function Layout() {
           </div>
         </div>
       </header>
-      <main id="main" className="mx-auto max-w-5xl p-4">
-        <Outlet />
+      <main id="main" className="mx-auto max-w-5xl overflow-x-clip p-4">
+        <PageTransition />
       </main>
     </div>
   )

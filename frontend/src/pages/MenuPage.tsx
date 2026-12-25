@@ -1,8 +1,11 @@
 import { useEffect } from 'react'
 import { Link, useParams } from 'react-router-dom'
+import DietToggle from '../components/DietToggle'
 import ItemGrid from '../components/ItemGrid'
 import StatusMessage from '../components/StatusMessage'
+import { useDiet } from '../diet/DietProvider'
 import { fetchCategories, fetchItems } from '../lib/api'
+import { dietParam } from '../lib/diet'
 import { track } from '../lib/track'
 import { useApi } from '../lib/useApi'
 
@@ -10,7 +13,11 @@ import { useApi } from '../lib/useApi'
 export default function MenuPage() {
   const { slug } = useParams() // undefined on /menu
   const categories = useApi(fetchCategories, 'categories')
-  const items = useApi(() => fetchItems({ category: slug }), `items:${slug ?? 'all'}`)
+  const { diet } = useDiet()
+  const items = useApi(
+    () => fetchItems({ category: slug, diet: dietParam(diet) }),
+    `items:${slug ?? 'all'}:${diet}`,
+  )
 
   useEffect(() => {
     if (slug) track('view_category', { category: slug })
@@ -38,7 +45,14 @@ export default function MenuPage() {
         ))}
       </nav>
 
+      <div className="mt-3">
+        <DietToggle />
+      </div>
+
       <StatusMessage loading={items.loading} error={items.error} />
+      {items.data && items.data.length === 0 && (
+        <p id="no-items" className="mt-4 text-gray-600">Nothing here matches your filter.</p>
+      )}
       {items.data && <ItemGrid items={items.data} />}
     </div>
   )

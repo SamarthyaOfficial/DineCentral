@@ -2,15 +2,18 @@ import { cleanup, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { AuthProvider } from '../auth/AuthProvider'
+import { ThemeProvider } from '../theme/ThemeProvider'
 import GatewayPage from './GatewayPage'
 
 function renderGateway() {
   return render(
-    <AuthProvider>
-      <MemoryRouter>
-        <GatewayPage />
-      </MemoryRouter>
-    </AuthProvider>,
+    <ThemeProvider>
+      <AuthProvider>
+        <MemoryRouter>
+          <GatewayPage />
+        </MemoryRouter>
+      </AuthProvider>
+    </ThemeProvider>,
   )
 }
 

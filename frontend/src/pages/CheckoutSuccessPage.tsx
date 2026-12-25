@@ -36,7 +36,7 @@ export default function CheckoutSuccessPage() {
       <h1 className="text-2xl font-bold">Payment</h1>
       <StatusMessage loading={loading} error={error} />
       {order && (
-        <div id="order-confirmation" className="mt-4 rounded-lg border border-green-200 bg-green-50 p-4">
+        <div id="order-confirmation" className="mt-4 card-3d rounded-lg border border-green-200 bg-green-50 p-4">
           <p className="font-semibold text-green-800">Thank you! Your order #{order.id} is paid.</p>
           <p className="mt-1 text-sm">Total {formatPrice(order.total)} · pick up at {order.branchName}</p>
           <p className="mt-3">

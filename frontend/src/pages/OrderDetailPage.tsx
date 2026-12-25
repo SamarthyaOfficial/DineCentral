@@ -26,7 +26,7 @@ export default function OrderDetailPage() {
             Placed {formatDateTime(order.createdAt)} · {order.branchName}
             {order.paidAt && ` · paid ${formatDateTime(order.paidAt)}`}
           </p>
-          <ul className="mt-4 divide-y divide-gray-200 rounded-lg border border-gray-200">
+          <ul className="mt-4 divide-y divide-gray-200 card-3d rounded-lg border border-gray-200">
             {order.items.map((l) => (
               <li key={`${l.menuItemId}`} className="flex justify-between p-3 text-sm">
                 <span>{l.quantity} × {l.name}</span>

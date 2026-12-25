@@ -54,7 +54,7 @@ export default function CheckoutPage() {
 
       <section aria-labelledby="summary-heading" className="mt-4">
         <h2 id="summary-heading" className="font-semibold">Order summary</h2>
-        <ul className="mt-2 divide-y divide-gray-200 rounded-lg border border-gray-200">
+        <ul className="mt-2 divide-y divide-gray-200 card-3d rounded-lg border border-gray-200">
           {cart.lines.map((l) => (
             <li key={l.itemId} className="flex justify-between p-3 text-sm">
               <span>{l.quantity} × {l.name}</span>
@@ -90,7 +90,7 @@ export default function CheckoutPage() {
 
       <button type="button" id="pay-button" data-track="pay-button" onClick={pay}
         disabled={busy || selectedBranch === null}
-        className="mt-6 w-full rounded-lg bg-orange-600 py-3 font-medium text-white hover:bg-orange-700 disabled:opacity-60">
+        className="mt-6 w-full rounded-lg btn-3d bg-orange-600 py-3 font-medium text-white hover:bg-orange-700 disabled:opacity-60">
         {busy ? 'Preparing payment…' : 'Pay now'}
       </button>
       <p className="mt-2 text-center text-xs text-gray-500">

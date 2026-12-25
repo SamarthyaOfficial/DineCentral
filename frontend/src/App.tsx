@@ -1,6 +1,8 @@
 import { Route, Routes } from 'react-router-dom'
 import { AuthProvider } from './auth/AuthProvider'
+import { DietProvider } from './diet/DietProvider'
 import { CartProvider } from './cart/CartProvider'
+import { ThemeProvider } from './theme/ThemeProvider'
 import Analytics from './components/Analytics'
 import Layout from './components/Layout'
 import PlainLayout from './components/PlainLayout'
@@ -27,8 +29,10 @@ import WorkspaceHome from './pages/workspace/WorkspaceHome'
 
 export default function App() {
   return (
+    <ThemeProvider>
     <AuthProvider>
       <CartProvider>
+      <DietProvider>
         {/* Does nothing unless VITE_CLICKSTREAM_URL is set */}
         <Analytics />
         <Routes>
@@ -91,7 +95,9 @@ export default function App() {
             <Route path="*" element={<NotFoundPage />} />
           </Route>
         </Routes>
+      </DietProvider>
       </CartProvider>
     </AuthProvider>
+    </ThemeProvider>
   )
 }
