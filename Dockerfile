@@ -26,6 +26,6 @@ RUN useradd --system --no-create-home appuser
 USER appuser
 COPY --from=build /build/target/dinecentral-backend-*.jar app.jar
 # Sized for a 512 MB free instance: the rest of the memory is needed by the small AI model (native memory).
-ENV JAVA_TOOL_OPTIONS="-Xmx200m -XX:+UseSerialGC -Xss512k -XX:ReservedCodeCacheSize=64m -XX:MaxMetaspaceSize=160m"
+ENV JAVA_TOOL_OPTIONS="-Xmx200m -XX:+UseSerialGC -XX:TieredStopAtLevel=1 -Xss512k -XX:ReservedCodeCacheSize=64m -XX:MaxMetaspaceSize=160m"
 EXPOSE 8080
 ENTRYPOINT ["java", "-jar", "app.jar"]
