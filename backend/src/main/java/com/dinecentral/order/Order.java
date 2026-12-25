@@ -71,6 +71,7 @@ public class Order {
     // cascade ALL: saving/deleting an Order saves/deletes its lines too (one aggregate).
     @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true)
     @OrderBy("id ASC")
+    @org.hibernate.annotations.BatchSize(size = 50) // a page of orders loads all its lines in one query
     private List<OrderItem> items = new ArrayList<>();
 
     protected Order() {

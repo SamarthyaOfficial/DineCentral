@@ -9,6 +9,8 @@ import PlainLayout from './components/PlainLayout'
 import ProtectedRoute from './components/ProtectedRoute'
 import RoleRoute from './components/RoleRoute'
 import WorkspaceShell from './components/WorkspaceShell'
+import AccountPage from './pages/AccountPage'
+import ManagerOrdersPage from './pages/workspace/ManagerOrdersPage'
 import AssistantPage from './pages/AssistantPage'
 import BranchesPage from './pages/BranchesPage'
 import CartPage from './pages/CartPage'
@@ -74,6 +76,7 @@ export default function App() {
             <Route element={<WorkspaceShell />}>
               <Route path="/manager" element={<DashboardPage />} />
               <Route path="/manager/cameras" element={<CamerasPage />} />
+              <Route path="/manager/orders" element={<ManagerOrdersPage />} />
               <Route path="/manager/employees" element={<EmployeesPage />} />
               <Route path="/manager/schedule" element={<SchedulePage />} />
             </Route>
@@ -94,6 +97,7 @@ export default function App() {
               <Route path="/checkout" element={<CheckoutPage />} />
               <Route path="/checkout/success" element={<CheckoutSuccessPage />} />
               <Route path="/checkout/cancelled" element={<CheckoutCancelledPage />} />
+              <Route path="/account" element={<AccountPage />} />
               <Route path="/assistant" element={<AssistantPage />} />
               <Route path="/orders" element={<OrdersPage />} />
               <Route path="/orders/:id" element={<OrderDetailPage />} />

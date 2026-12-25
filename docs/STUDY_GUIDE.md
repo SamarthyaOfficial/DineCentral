@@ -368,6 +368,290 @@ Imagine two servers instead. The customer is connected to server A, the kitchen 
 
 ---
 
-## 22. Where to go next
+# Part Two: the whole app, inside and out
 
-When you feel comfortable with sections 1 to 21, we can turn the ideas into short answers in your own words, one topic at a time. If a section is unclear, point at it and I will explain it differently.
+Sections 1 to 21 tell the story phase by phase. This part is the complete map: the architecture, every technology, and every idea, in one place. Where the two differ, this part is newer.
+
+---
+
+## 22. High-level architecture (the view from the roof)
+
+```
+   Customer's phone      Kitchen tablet       Manager's laptop
+          \                    |                    /
+           \      each runs the WEBSITE in a browser
+            \                  |                  /
+             +-----------------+-----------------+
+                               |
+            normal requests, live stream, chat socket
+                               |
+                     +---------v----------+
+                     |      BACKEND       |  all the rules live here
+                     |  (one Spring app)  |---------> Payment gateway (pretend, or Stripe test)
+                     |  + small local AI  |---------> AI model for the assistant (optional)
+                     +---------+----------+
+                               |
+                     +---------v----------+
+                     |     DATABASE       |  the memory
+                     | PostgreSQL+pgvector|
+                     +--------------------+
+```
+
+**Three tiers.** The website shows things, the backend decides things, the database remembers things. The website is never trusted: anything it claims (a price, a role) is checked again by the backend.
+
+**One backend, not many small ones.** This is called a **modular monolith**: one program, split inside into tidy areas (menu, orders, staff, chat). Splitting into separate programs (**microservices**) would add network failures and more things to run, with no benefit at this size.
+
+**Three ways the website talks to the backend.**
+
+| Way | Everyday picture | Used for |
+|---|---|---|
+| Ordinary request (**REST**) | Sending a letter and getting a reply | Menu, login, ordering, everything else |
+| **Server-Sent Events** | A radio you only listen to | Kitchen and counter boards, order progress |
+| **WebSocket** | A phone call | Customer and kitchen chat |
+
+---
+
+## 23. Every technology, and why it is here
+
+**The website**
+
+| Technology | What it does here |
+|---|---|
+| **TypeScript** | JavaScript with labels on every piece of data, so mistakes are caught before running |
+| **React 19** | Builds screens from reusable pieces (components) that redraw when data changes |
+| **React Router** | Gives each screen its own address without reloading the page (a **single-page application**) |
+| **Vite** | Serves the site while developing and packs it into small files for release |
+| **Tailwind CSS** | Styling by combining small ready-made classes; dark mode swaps the colour values |
+| **Motion** | The gentle page transitions |
+| **DM Sans, Playfair Display** | The two typefaces, shipped with the app |
+| **Vitest and Testing Library** | Automated tests that click through screens in a simulated browser |
+| **oxlint** | A checker that flags suspicious code |
+
+**The backend**
+
+| Technology | What it does here |
+|---|---|
+| **Java 21** | The language |
+| **Spring Boot 3.5** | The framework: web server, wiring, settings |
+| **Spring Web** | Receives requests and sends replies |
+| **Spring Data JPA and Hibernate** | Translates between Java objects and database rows |
+| **Spring Security** | Guards every address by login and role |
+| **JJWT** | Creates and checks login passes (tokens) |
+| **BCrypt** | Scrambles passwords one way, deliberately slowly |
+| **Bean Validation** | Rejects bad input (empty name, too many items) |
+| **Spring WebSocket** | The chat connection |
+| **Flyway** | Applies database changes in order, once each |
+| **Stripe Java** | Real payment pages, in test mode only |
+| **LangChain4j + MiniLM + ONNX Runtime** | The small AI model that runs inside the backend for mood search |
+| **Anthropic Java SDK** | Talks to Claude for the assistant |
+| **springdoc / Swagger UI** | An automatic web page listing every address |
+| **Actuator** | A health check address: "are you alive?" |
+| **Maven** | Downloads libraries and builds the program |
+| **JUnit, Mockito, Testcontainers** | Tests, including ones against a real throwaway database |
+
+**Around them**
+
+| Technology | What it does here |
+|---|---|
+| **PostgreSQL 16** | The database |
+| **pgvector** | Lets PostgreSQL compare meanings (lists of numbers) |
+| **Docker and Docker Compose** | Pack and start the backend and database the same way anywhere |
+| **Git** | Keeps the history of every change |
+
+---
+
+## 24. Inside the backend (low level)
+
+**Layers.** Every request passes through the same stations, like a restaurant:
+1. **Security filter** (the doorman): reads the token and notes who you are.
+2. **Controller** (the waiter): takes the request and checks its shape.
+3. **Service** (the chef): applies the business rules.
+4. **Repository** (the storeroom keeper): the only one who touches the database.
+
+**DTOs** (data transfer objects) are the plates that go out to the customer: only chosen fields, so a password hash can never slip out. A **global error handler** turns every failure into the same tidy reply with a status number (400 bad input, 401 not logged in, 403 not allowed, 404 not found, 409 clash, 422 rule broken, 429 too many requests).
+
+**The areas (packages)**
+
+| Area | Responsibility |
+|---|---|
+| auth, user | Sign up, log in, tokens, profile, roles |
+| menu, branch | Categories, dishes, branches |
+| order, payment | Placing orders, the price rules, paying, history |
+| fulfilment | Kitchen and counter actions, who may move an order |
+| live | The radio station (live updates) |
+| chat | The order chat |
+| search | Mood search |
+| assistant | Health-aware food assistant |
+| staff | Employees, time clock, shifts, attendance |
+| dashboard | Sales and activity numbers |
+| config, common | Security setup and shared error types |
+
+**Dependency injection:** no part builds its own helpers; Spring hands them over. That is why a test can hand in a fake AI or a fake clock.
+
+---
+
+## 25. The database (low level)
+
+| Table | One row is | Connected to |
+|---|---|---|
+| users | A person (customer or staff) | a branch, for staff |
+| branches | A restaurant location | |
+| categories | Pizza, Pasta... | |
+| menu_items | A dish, with taste words and its "meaning numbers" | a category |
+| dish_diet | Spice, sugar, salt and allergens of a dish (estimates) | a dish |
+| orders | One order | a customer and a branch |
+| order_items | One line of an order, with the name and price **copied** at that moment | an order |
+| order_messages | One chat message | an order and a sender |
+| attendance | One clock-in to clock-out | a person and branch |
+| shifts | One planned shift | a person and branch |
+
+- **Primary key:** each row's unique number. **Foreign key:** a pointer to another row, which the database refuses to leave dangling.
+- **Index:** like a book's index, so finding a customer's orders does not mean reading every order.
+- **Constraints:** rules the database itself enforces: unique email (ignoring capitals), only one open clock-in per person, only known roles, staff must have a branch.
+- **Migrations:** numbered change files. Applied ones are never edited; a new file is added instead.
+
+---
+
+## 26. The journeys (the working, end to end)
+
+**Signing in.** You send email and password. The backend finds you, compares against the scrambled password, and returns a **token** (a signed pass, valid 60 minutes) naming who you are and your role. Every later request shows the pass. A forged or altered pass fails the signature check. A wrong email and a wrong password give the same message, so nobody can discover who has an account.
+
+**Ordering and paying.** The cart lives in your browser. On "Pay", the backend receives only dish numbers and quantities, looks up real prices itself, and saves the order as *not paid*. The payment gateway takes you to pay. On return, the backend asks the gateway whether it really was paid, then marks it *paid*. Pressing confirm twice changes nothing.
+
+**The order's life (a state machine).** Not paid, Paid, Preparing, Ready, Completed. Only forward steps are allowed. Cooks move it to Preparing and Ready; the cook, counter staff, manager or the customer can mark it collected.
+
+**Live updates.** The kitchen screen keeps a stream open. After an order change is safely saved, the backend sends "order 42 changed", and the screen asks for fresh data.
+
+**Chat.** The socket opens, the first message proves who you are and which order, the server checks you belong to it, sends the history, and then passes messages both ways. It also says whether the other side is online.
+
+**Mood search.** "Something warm and comforting" is turned into numbers by the local model, compared with every dish's numbers, boosted for matching taste words, and the best are shown with the reason.
+
+**Food assistant.** Conditions are read from your ticks and words, plain rules remove unsuitable dishes, the optional AI answers using only what remains, and the backend checks every dish it names.
+
+**Order history.** Every order is stored permanently against the customer. The customer sees their own on the Account and My orders pages. The manager sees every order of every branch, 20 per page, filtered by branch and status.
+
+**Staff day.** Clock in, work, clock out; the manager plans shifts and reads attendance and the dashboard.
+
+---
+
+## 27. Inside the website
+
+- **Pages** are whole screens; **components** are reusable pieces (dish card, chat panel, avatar).
+- **State** is what the screen currently knows. **Props** are what a piece is handed by its parent.
+- **Context** shares things everywhere without passing them down by hand: who is logged in, the cart, the theme, the veg filter.
+- **Hooks** are reusable behaviour: "load this data", "keep it live", "connect the chat".
+- **Protected routes** hide pages from the wrong role. This is a convenience only; the backend is the real lock.
+- **Code that decides things is kept apart from code that draws things** (the cart sums, the chat rules), so it is easy to test.
+- **Where the browser remembers things:** the login is kept per tab, so a customer and a cook can be open side by side; the cart, theme and recently viewed dishes survive reloads.
+- **Accessibility:** real buttons and labels, keyboard use, screen-reader text, a skip link.
+- **Responsive design:** the same page rearranges from phone to wide screen.
+
+---
+
+## 28. Security ideas used
+
+| Idea | Plain meaning |
+|---|---|
+| Authentication | Proving who you are |
+| Authorisation | What you are allowed to do |
+| Role-based access | Customer, Kitchen, Counter staff, Manager get different doors |
+| Deny by default | Anything not listed as public needs a login |
+| Password hashing and salt | Passwords are never stored readable |
+| Signed tokens (JWT) | A pass that cannot be edited without being noticed |
+| Stateless sessions | The server keeps no list of who is logged in; the pass carries it |
+| Hiding existence | Someone else's order looks exactly like a missing one |
+| Never trust the client | Prices, roles and ids are checked on the server |
+| Input validation and length limits | Junk and giant inputs are refused |
+| Rate limiting | Caps on chat messages and assistant questions |
+| Secrets in settings | Keys live in `.env`, which is never committed |
+| Origin check | Only our website may open the chat socket |
+
+Not done yet: password reset, email verification, limiting wrong login attempts, cancelling a token early.
+
+---
+
+## 29. Keeping data correct
+
+- **Transaction:** several changes that all succeed or all fail.
+- **Optimistic locking:** each order has a version number; if two people change it at once, the second is told to retry.
+- **Idempotency:** doing the same thing twice has the effect of doing it once.
+- **Announce after commit:** nothing is broadcast until it is really saved.
+- **Price snapshot:** an old receipt does not change when the menu price does.
+- **Exact money:** decimal numbers, never the approximate kind.
+- **Aggregates:** the database does the adding and counting for dashboards.
+- **Pagination:** long lists come a page at a time.
+- **N+1 problem:** asking the database once per row is slow; we fetch related rows together.
+- **Time:** stored in one standard time zone (UTC). Per-branch time zones are not built.
+
+---
+
+## 30. Every AI idea in the app
+
+**The two AIs.** A **small local model** (all-MiniLM-L6-v2) that only turns text into numbers, and a **large language model** (Claude, or a free-tier provider) that writes answers. We did not train or fine-tune anything; we use existing models.
+
+| Idea | Plain meaning |
+|---|---|
+| Model | A program learned from huge amounts of data |
+| Inference | Using a model to get an output |
+| Embedding | A text turned into a list of 384 numbers that captures its meaning |
+| Vector and cosine similarity | Treat the list as an arrow; arrows pointing the same way mean similar things |
+| Semantic search | Finding by meaning, not matching letters |
+| Vector index (HNSW) | A shortcut for finding the nearest arrows in a big menu |
+| Hybrid retrieval | Meaning plus exact taste words; each matching word adds a small bonus |
+| Threshold | Below a minimum score, show nothing rather than nonsense |
+| Query expansion | A slang dictionary ("chatpata" means spicy and tangy) |
+| Quantised model / ONNX | A shrunken model, and a standard format to run it without the internet |
+| LLM | A model that writes text by predicting what comes next |
+| Prompt and system prompt | The question, and the standing instructions we give first |
+| Tokens | The word pieces a model reads and writes; you pay per token |
+| Effort | How hard the model should think; we use low |
+| Hallucination | A confident, made-up answer |
+| Grounding | Giving the model our real menu so it has facts to answer from |
+| Retrieval then generation | Pick the relevant facts first, then let the model write (the idea behind **RAG**) |
+| Guardrails | Rules in code around the model: what it may recommend is enforced by us |
+| Structured output | Asking for a fixed shape (reply plus dish numbers) so code can check it |
+| Validation and fallback | Unusable or failed answers are replaced by the built-in one |
+| Prompt injection | A user trying to talk the model out of its rules; it cannot add a dish we did not approve |
+| Human oversight and honesty | Disclaimers, "ask staff", and saying the diet numbers are estimates |
+| Privacy | Your name and email are never sent to the AI; what you type is |
+
+---
+
+## 31. Development ideas used
+
+| Idea | Plain meaning |
+|---|---|
+| Phased delivery | Build a thin working slice, then add to it |
+| Version control, branches, commits | Saved checkpoints; risky work happens on a side line |
+| Unit test | Checks one rule alone |
+| Integration test | Checks several parts together, with a real database |
+| Component test | Checks a screen as a user would use it |
+| Migration test | Checks a database change on data that already exists |
+| Type checking and linting | Catching mistakes before running |
+| Build | Turning source code into something runnable |
+| Image, container, volume | The recipe's result, a running copy of it, and the storage that survives restarts |
+| Multi-stage build | Build with heavy tools, ship only what is needed to run |
+| Compose | One command starts several containers |
+| Environment variables | Settings that differ per computer, outside the code |
+| Dev proxy | In development, the website and backend appear as one address |
+| Logging and health checks | How you find out what went wrong |
+| Decision records | Short notes in `docs/decisions/` on why each choice was made |
+| Graceful degradation | If a helper fails, the app still works, more simply |
+
+Not set up yet: automatic testing on every push (**CI**), monitoring, backups.
+
+---
+
+## 32. Going live (planned, not done)
+
+GitHub stores the code. Render will run the backend container, Vercel the website, and a hosted PostgreSQL the data. A push to the main branch makes the hosts rebuild. Users only open a link. The planned Android **APK** is an app-shaped window onto the live website, so hosting comes first. The full checklist is in `docs/DEPLOYMENT.md`.
+
+## 33. What is not built, said plainly
+
+Home delivery and rider tracking; Google or GitHub sign-in; live payments; table booking or table ordering; calling a waiter; a shared group cart; more than one backend server (see `docs/SCALING.md`); real cameras; verified nutrition data.
+
+**What the app is for today:** order ahead and collect without queueing, a kitchen that sees orders the moment they are paid and can talk to the customer, and a chain owner who sees every branch's staff and sales in one place. Delivery is the natural next step.
+
+## 34. Where to go next
+
+When you are comfortable with this map, we can turn each part into short interview answers in your own words, one at a time.

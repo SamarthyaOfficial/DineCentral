@@ -31,6 +31,19 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
     List<Order> findByBranchAndStatuses(@Param("branchId") Long branchId, @Param("statuses") Collection<OrderStatus> statuses,
                                         @Param("since") java.time.Instant since);
 
+    /** Every order of the restaurant, newest first, optionally for one branch and/or one status (manager history). */
+    @Query(value = """
+            select o from Order o join fetch o.branch join fetch o.user
+            where (:branchId is null or o.branch.id = :branchId) and (:status is null or o.status = :status)
+            order by o.createdAt desc, o.id desc
+            """,
+            countQuery = """
+            select count(o) from Order o
+            where (:branchId is null or o.branch.id = :branchId) and (:status is null or o.status = :status)
+            """)
+    org.springframework.data.domain.Page<Order> history(@Param("branchId") Long branchId, @Param("status") OrderStatus status,
+                                                        org.springframework.data.domain.Pageable page);
+
     @Query("select o from Order o join fetch o.branch left join fetch o.items where o.id = :id")
     Optional<Order> findWithDetailsById(@Param("id") Long id);
 

@@ -94,7 +94,7 @@ export default function CheckoutPage() {
         {busy ? 'Preparing payment…' : 'Pay now'}
       </button>
       <p className="mt-2 text-center text-xs text-gray-500">
-        Test mode: no real money is taken. With Stripe enabled use card 4242 4242 4242 4242.
+        No real money is charged yet.
       </p>
     </div>
   )

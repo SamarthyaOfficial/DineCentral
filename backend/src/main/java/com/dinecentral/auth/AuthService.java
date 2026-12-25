@@ -1,5 +1,6 @@
 package com.dinecentral.auth;
 
+import com.dinecentral.common.BusinessRuleException;
 import com.dinecentral.common.ConflictException;
 import com.dinecentral.common.NotFoundException;
 import com.dinecentral.common.UnauthorizedException;
@@ -49,6 +50,23 @@ public class AuthService {
     public UserDto me(Long userId) {
         return users.findById(userId).map(UserDto::from)
                 .orElseThrow(() -> new NotFoundException("User not found"));
+    }
+
+    @Transactional
+    public UserDto rename(Long userId, String fullName) {
+        User user = users.findById(userId).orElseThrow(() -> new NotFoundException("User not found"));
+        user.rename(fullName.trim());
+        return UserDto.from(user);
+    }
+
+    /** Asks for the current password, so someone at an unlocked screen cannot take the account over. */
+    @Transactional
+    public void changePassword(Long userId, String currentPassword, String newPassword) {
+        User user = users.findById(userId).orElseThrow(() -> new NotFoundException("User not found"));
+        if (!encoder.matches(currentPassword, user.getPasswordHash())) {
+            throw new BusinessRuleException("Your current password is not correct");
+        }
+        user.changePasswordHash(encoder.encode(newPassword));
     }
 
     private AuthResponse toResponse(User user) {

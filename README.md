@@ -96,6 +96,8 @@ Public: menu and branches. Everything else requires `Authorization: Bearer <toke
 | `WS /ws/chat` | Order chat (WebSocket). First message `{"type":"join","orderId":..,"token":..}`; customer, branch staff and managers only |
 | `POST /api/orders/{id}/collected` | The customer confirms they picked up their own ready order (kitchen staff can also mark it from their board) |
 | `GET /api/chat/orders/{id}/messages` | The same conversation over plain HTTP (same access rules) |
+| `PATCH /api/auth/me`, `POST /api/auth/me/password` | Change your own name or password |
+| `GET /api/manager/orders?branchId=&status=&page=` | Whole-restaurant order history (managers) |
 | `GET /api/assistant/conditions`, `POST /api/assistant/chat` | Food assistant: conditions list, and ask for dishes that suit conditions (login required, 20 questions per 10 minutes) |
 
 ## Smart (mood) search

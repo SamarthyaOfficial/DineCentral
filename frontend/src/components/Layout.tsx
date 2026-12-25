@@ -1,6 +1,7 @@
 import { Link, useLocation } from 'react-router-dom'
 import { useAuth } from '../auth/AuthProvider'
 import { useCart } from '../cart/CartProvider'
+import Avatar from './Avatar'
 import Logo from './Logo'
 import PageTransition from './PageTransition'
 import SearchBar from './SearchBar'
@@ -9,7 +10,7 @@ import ThemeToggle from './ThemeToggle'
 /** Page frame shared by every route. <Outlet /> is where the current page renders. */
 export default function Layout() {
   const { count } = useCart()
-  const { user, signOut } = useAuth()
+  const { user } = useAuth()
   const { pathname } = useLocation()
   // The home page has its own large search bar, so we don't show two on one page.
   const showHeaderSearch = pathname !== '/store'
@@ -50,11 +51,10 @@ export default function Layout() {
                 <Link to="/orders" id="nav-orders" data-track="nav-orders" className="hover:underline">
                   My orders
                 </Link>
-                <span className="text-gray-600" id="nav-user">Hi, {user.fullName.split(' ')[0]}</span>
-                <button type="button" id="nav-logout" data-track="nav-logout" onClick={signOut}
-                  className="rounded border border-gray-300 px-2 py-1 hover:bg-gray-50">
-                  Log out
-                </button>
+                <Link to="/account" id="nav-account" data-track="nav-account" aria-label={`Account: ${user.fullName}`} title="Account"
+                  className="rounded-full ring-orange-500 hover:ring-2">
+                  <Avatar name={user.fullName} />
+                </Link>
               </>
             ) : (
               <>

@@ -71,6 +71,9 @@ public class User {
         this.branchId = branchId;
     }
 
+    public void rename(String newName) { this.fullName = newName; }
+    public void changePasswordHash(String newHash) { this.passwordHash = newHash; }
+
     public Long getId() { return id; }
     public Long getBranchId() { return branchId; }
     public String getPhone() { return phone; }

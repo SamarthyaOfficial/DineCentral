@@ -17,6 +17,8 @@ import type {
   MenuItem,
   MoodResult,
   Order,
+  OrderHistory,
+  OrderStatus,
   Shift,
   User,
 } from './types'
@@ -165,6 +167,19 @@ export const fetchOrder = (id: number) => request<Order>('GET', `/api/orders/${i
 
 /** The customer confirms they picked up their own ready order. */
 export const markOrderCollected = (orderId: number) => request<Order>('POST', `/api/orders/${orderId}/collected`)
+
+// ---- my account ----
+export const renameMe = (fullName: string) => request<User>('PATCH', '/api/auth/me', { fullName })
+export const changePassword = (currentPassword: string, newPassword: string) =>
+  request<void>('POST', '/api/auth/me/password', { currentPassword, newPassword })
+
+// ---- manager: whole-restaurant order history ----
+export function fetchOrderHistory(filters: { branchId?: number; status?: OrderStatus; page: number }): Promise<OrderHistory> {
+  const params = new URLSearchParams({ page: String(filters.page) })
+  if (filters.branchId) params.set('branchId', String(filters.branchId))
+  if (filters.status) params.set('status', filters.status)
+  return request<OrderHistory>('GET', `/api/manager/orders?${params.toString()}`)
+}
 
 // ---- food assistant (needs a login) ----
 export const fetchAssistantConditions = () => request<AssistantCondition[]>('GET', '/api/assistant/conditions')

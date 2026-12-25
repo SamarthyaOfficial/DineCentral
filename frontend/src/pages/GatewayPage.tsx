@@ -43,7 +43,10 @@ export default function GatewayPage() {
           <Wordmark height={72} />
         </span>
       </h1>
-      <p className="mt-5 text-center text-gray-600">One platform for every branch of the restaurant.</p>
+      <p className="mt-5 text-center font-display text-2xl italic sm:text-3xl">
+        From first craving to final plate, <span className="text-orange-700">all in one place.</span>
+      </p>
+      <p className="mt-2 text-center text-base text-gray-600 sm:text-lg">Ordering, kitchen, staff and sales for every branch.</p>
 
       {user && (
         <p id="welcome-back" className="card-3d mx-auto mt-6 rounded-lg border border-gray-200 p-3 text-center text-sm">
@@ -56,15 +59,15 @@ export default function GatewayPage() {
         </p>
       )}
 
-      <h2 className="mt-10 text-center text-2xl font-semibold">Who are you?</h2>
+      <h2 className="mt-10 text-center text-3xl font-semibold">Who are you?</h2>
       <ul className="mx-auto mt-6 grid w-full max-w-6xl gap-4 sm:grid-cols-3">
         {DOORS.map((d) => (
           <li key={d.id}>
             <Link to={d.to} id={d.id} data-track={d.id}
-              className="card-3d block h-full rounded-xl border border-gray-200 p-6 text-center hover:bg-orange-50">
-              <span aria-hidden="true" className="text-4xl">{d.emoji}</span>
-              <span className="mt-3 block text-lg font-semibold">{d.title}</span>
-              <span className="mt-1 block text-sm text-gray-600">{d.text}</span>
+              className="card-3d block h-full rounded-2xl border border-gray-200 p-8 text-center hover:bg-orange-50">
+              <span aria-hidden="true" className="text-6xl">{d.emoji}</span>
+              <span className="mt-4 block text-2xl font-semibold sm:text-3xl">{d.title}</span>
+              <span className="mt-2 block text-base text-gray-600 sm:text-lg">{d.text}</span>
             </Link>
           </li>
         ))}

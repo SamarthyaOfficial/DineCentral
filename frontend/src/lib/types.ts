@@ -211,3 +211,20 @@ export interface AssistantTurn {
   role: 'user' | 'assistant'
   content: string
 }
+
+/** One page of the whole restaurant's order history (managers). */
+export interface OrderHistory {
+  orders: {
+    id: number
+    status: OrderStatus
+    total: number
+    branchName: string
+    customerName: string
+    createdAt: string
+    paidAt: string | null
+    items: { name: string; quantity: number }[]
+  }[]
+  page: number
+  totalPages: number
+  totalOrders: number
+}

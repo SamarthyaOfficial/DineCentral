@@ -42,16 +42,22 @@ public class DemoUserSeeder implements ApplicationRunner {
     public void run(ApplicationArguments args) {
         // Employees work at the first branch (alphabetically: Downtown). The manager oversees all.
         Long downtown = branches.findAllByOrderByNameAsc().stream().findFirst().map(b -> b.getId()).orElse(null);
-        seed("manager@dinecentral.local", "Demo Manager", Role.MANAGER, null);
-        seed("kitchen@dinecentral.local", "Demo Cook", Role.KITCHEN, downtown);
-        seed("staff@dinecentral.local", "Demo Staff", Role.STAFF, downtown);
-        seed("customer@dinecentral.local", "Demo Customer", Role.CUSTOMER, null);
+        seed("manager@dinecentral.local", "Jordan Lee", Role.MANAGER, null);
+        seed("kitchen@dinecentral.local", "Sam Kumar", Role.KITCHEN, downtown);
+        seed("staff@dinecentral.local", "Priya Nair", Role.STAFF, downtown);
+        seed("customer@dinecentral.local", "Alex Carter", Role.CUSTOMER, null);
     }
 
     private void seed(String email, String name, Role role, Long branchId) {
         if (!users.existsByEmailIgnoreCase(email)) {
             users.save(new User(email, encoder.encode(demoPassword), name, role, branchId));
             log.info("Seeded demo {} account: {}", role, email);
+            return;
         }
+        // Accounts seeded by an earlier version were literally called "Demo ...": give them the current name.
+        users.findByEmailIgnoreCase(email).filter(u -> u.getFullName().startsWith("Demo ")).ifPresent(u -> {
+            u.rename(name);
+            users.save(u);
+        });
     }
 }
