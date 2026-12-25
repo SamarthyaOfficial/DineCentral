@@ -10,7 +10,7 @@ import java.util.Optional;
 final class AnswerParser {
 
     private static final ObjectMapper JSON = new ObjectMapper();
-    static final int MAX_REPLY_CHARS = 700;
+    static final int MAX_REPLY_CHARS = 1200;
 
     private AnswerParser() {
     }

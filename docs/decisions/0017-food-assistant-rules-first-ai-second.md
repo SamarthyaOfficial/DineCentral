@@ -10,6 +10,8 @@
 
 Conditions come from tick-boxes and from keyword detection in the typed text (`ConditionDetector`), which errs toward more restriction.
 
+**Answering questions (2026-12-26):** the model now also answers plain questions about dishes, ingredients and pairings, not only "what should I eat". It gets the approved dishes with their descriptions and flags, plus the *names* of the unsuitable ones so it can say "that one does not suit you". A reply may recommend nothing (a pure answer); a reply naming only unapproved ids is still thrown away. The trade-off: the free text of an answer is not machine-checked, so the prompt, the word limit and the disclaimer are the guard for what it *says*; the dish cards shown are still enforced by code.
+
 **Why not let the model decide?** Rules are testable, repeatable and auditable ("why was this dish shown?" has an exact answer); a model is none of these. The model adds value where rules cannot: understanding what the person feels like eating and phrasing a friendly answer.
 
 **Other choices:**

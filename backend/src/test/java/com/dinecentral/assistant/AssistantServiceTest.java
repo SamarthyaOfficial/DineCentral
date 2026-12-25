@@ -87,6 +87,14 @@ class AssistantServiceTest {
     }
 
     @Test
+    void theAiCanSimplyAnswerAQuestionWithoutRecommendingAnything() {
+        var res = service(llmAnswering("It is a slow-cooked soup."), soup, cake).chat(me, ask("what is in the soup?"));
+        assertThat(res.aiPowered()).isTrue();
+        assertThat(res.reply()).isEqualTo("It is a slow-cooked soup.");
+        assertThat(res.dishes()).isEmpty();
+    }
+
+    @Test
     void ifTheAiNamesNothingUsableWeFallBackToTheRules() {
         var res = service(llmAnswering("Have the cake!", cake.item().id()), soup, cake)
                 .chat(me, ask("sweet please", "DIABETES"));
@@ -127,8 +135,9 @@ class AssistantServiceTest {
 
     @Test
     void theModelSeesOurRulesAndOnlyTheApprovedDishes() {
-        String prompt = AssistantService.systemPrompt(Set.of(Condition.DIABETES), List.of(soup));
-        assertThat(prompt).contains("1 | Soup").doesNotContain("Cake").contains("not a doctor").contains("Diabetes").contains("dishIds");
+        String prompt = AssistantService.systemPrompt(Set.of(Condition.DIABETES), List.of(soup), List.of(cake));
+        assertThat(prompt).contains("1 | Soup").doesNotContain("4 | Cake").contains("NOT SUITABLE: Cake")
+                .contains("not a doctor").contains("Diabetes").contains("dishIds");
     }
 
     @Test
