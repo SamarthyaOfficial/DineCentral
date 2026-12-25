@@ -642,15 +642,19 @@ Not set up yet: automatic testing on every push (**CI**), monitoring, backups.
 
 ---
 
-## 32. Going live (planned, not done)
+## 32. Going live (done)
 
-GitHub stores the code. Render will run the backend container, Vercel the website, and a hosted PostgreSQL the data. A push to the main branch makes the hosts rebuild. Users only open a link. The planned Android **APK** is an app-shaped window onto the live website, so hosting comes first. The full checklist is in `docs/DEPLOYMENT.md`.
+The code is on GitHub. **Render** builds one container from the `Dockerfile` (website inside the backend) and runs it next to a Render PostgreSQL database, both described in `render.yaml`. A push to the `main` branch rebuilds and replaces the live version. Users only open https://dinecentral.onrender.com. The free plan sleeps when idle. An Android **APK** (an app-shaped window onto the live site) is still to come.
 
-## 33. What is not built, said plainly
+## 33. Delivery and Google sign-in
 
-Home delivery and rider tracking; Google or GitHub sign-in; live payments; table booking or table ordering; calling a waiter; a shared group cart; more than one backend server (see `docs/SCALING.md`); real cameras; verified nutrition data.
+**Google sign-in (single sign-on, SSO).** Google checks the person and gives the browser a signed **ID token**. Our backend checks Google's signature, that it has not expired and that it was made for our app, then issues its own login pass. We never see the Google password. It is for customers only. If a password account with the same email exists, it becomes a Google account and the old password stops working, because we never verified that email ourselves.
 
-**What the app is for today:** order ahead and collect without queueing, a kitchen that sees orders the moment they are paid and can talk to the customer, and a chain owner who sees every branch's staff and sales in one place. Delivery is the natural next step.
+**Home delivery.** At checkout the customer picks pick-up or delivery; the server adds the fee. The order gets one extra stage: ready, **out for delivery**, delivered. A **rider** (a fifth role) sees open deliveries of their branch, accepts one, picks it up and marks it delivered; two riders cannot take the same one. The customer watches the progress and the rider's name.
+
+**A third-party courier.** The app can also hand deliveries to **DoorDash Drive**: it sends the addresses, then asks every few seconds how the delivery is going (**polling**; the alternative, a **webhook**, is DoorDash calling us). Test mode sends no real rider, and this has not been tried with real keys.
+
+**What is not built:** live payments, email verification and password reset, a rider map, table booking, calling a waiter, a shared group cart, more than one backend server, real cameras, verified nutrition data.
 
 ## 34. Where to go next
 

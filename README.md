@@ -1,5 +1,7 @@
 # DineCentral
 
+**Live demo:** https://dinecentral.onrender.com (free hosting: the first visit after a pause can take a minute).
+
 A restaurant operations platform for **customers** (menu, cart, checkout, live order tracking), **staff** (clock in/out, kitchen display) and **managers** (attendance, sales, branches).
 
 > Status: **all planned phases built.** A multi-branch restaurant platform: customers browse a photo menu (with mood search), order and pay, and track the order live; kitchen and counter staff work from live screens and a time clock; managers see sales, staff, schedules and a simulated camera wall. Details in [`docs/ROADMAP.md`](docs/ROADMAP.md).
@@ -46,6 +48,7 @@ Created automatically on startup (disable with `APP_SEED_DEMO_USERS=false`). Pas
 | `kitchen@dinecentral.local` | KITCHEN (Downtown branch) |
 | `staff@dinecentral.local` | STAFF (Downtown branch) |
 | `manager@dinecentral.local` | MANAGER |
+| `rider@dinecentral.local` | RIDER (Downtown branch) |
 
 Each browser tab keeps its own login, so you can have a customer and the kitchen open side by side (a new tab starts from the last login). Pick the matching door on the start page: Customer, Restaurant team (kitchen, staff) or Manager. A wrong door is refused. You can also click **Sign up** at the customer door to create your own customer account.
 
@@ -97,6 +100,8 @@ Public: menu and branches. Everything else requires `Authorization: Bearer <toke
 | `POST /api/orders/{id}/collected` | The customer confirms they picked up their own ready order (kitchen staff can also mark it from their board) |
 | `GET /api/chat/orders/{id}/messages` | The same conversation over plain HTTP (same access rules) |
 | `PATCH /api/auth/me`, `POST /api/auth/me/password` | Change your own name or password |
+| `GET /api/config`, `POST /api/auth/google` | Public settings; sign in with Google (customers) |
+| `GET /api/rider/orders`, `POST /api/rider/orders/{id}/accept`, `/picked-up`, `/delivered` | Rider deliveries (riders only) |
 | `GET /api/manager/orders?branchId=&status=&page=` | Whole-restaurant order history (managers) |
 | `GET /api/assistant/conditions`, `POST /api/assistant/chat` | Food assistant: conditions list, and ask for dishes that suit conditions (login required, 20 questions per 10 minutes) |
 
