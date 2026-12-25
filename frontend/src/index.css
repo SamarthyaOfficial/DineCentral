@@ -18,9 +18,9 @@
    at once, without editing each component. The "dark" class is put on <html> by ThemeProvider.
    ------------------------------------------------------------------ */
 :root {
-  --page-bg: #faf6f1;
+  --page-bg: #f9f2e4;
   --page-fg: #1f2430;
-  --card-bg: #ffffff;
+  --card-bg: #fffcf5;
   --card-edge: rgba(255, 255, 255, 0.9); /* the thin light edge at the top of a raised card */
   --shadow-rgb: 60, 40, 20;
   --btn-edge: #9a3412;
