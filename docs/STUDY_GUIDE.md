@@ -301,11 +301,73 @@ Photos came from **Wikimedia Commons**, a library of freely licensed pictures. "
 - Mood search uses a small English-first model; slang works through a dictionary I wrote, which needs upkeep.
 - Login passes cannot be cancelled early (they expire after an hour); there is no password reset or email.
 - Three dishes have no photo yet; photos require credits.
+- The food assistant's dish facts (sugar, salt, spice, allergens) are my estimates, not tested nutrition data; the AI part is optional and needs your own Anthropic key.
+- Chat and live updates work on one backend server; several servers would need a shared message system (Redis or Postgres notifications).
 
 **Say it back:** give the 30-second version out loud, then name three limits.
 
 ---
 
-## 18. Where to go next
+## 18. Order chat: a phone call instead of a radio (WebSocket)
 
-When you feel comfortable with sections 1 to 17, we can turn the ideas into short answers in your own words, one topic at a time. If a section is unclear, point at it and I will explain it differently.
+**What you see:** after paying, a customer opens "Message the kitchen" on their order page and types "please make it less spicy". On the kitchen screen a small "new message" badge appears on that order. The cook opens the chat, replies, and the customer sees the answer instantly. When the order is handed over, the chat becomes read-only.
+
+**The story.** The live screens in section 13 are a **radio**: the server broadcasts, the screens only listen. A chat needs both sides to talk, so we use a **phone call**, called a **WebSocket**: one connection that stays open, where either side can speak at any moment. This is the one place in the app where a phone call is truly better than a radio.
+
+**Three details worth knowing:**
+- **Introduce yourself first.** A browser cannot show its ID badge (the login token) in the way normal requests do, and putting it in the web address would leave it in log files. So the connection is useless until the first message says "I am this person, and I want order 42". If nobody introduces themselves within 10 seconds, the server hangs up.
+- **The server is the bouncer.** Only the customer who owns the order, the kitchen and counter staff of that branch, and managers are let in. Everybody else gets the same answer as for an order that does not exist, so nobody can poke around by guessing order numbers.
+- **Save first, then announce.** Every message is written to the database before anyone hears about it. The sender also receives it back from the server, so everybody sees the same saved message. If someone's connection drops, they reconnect and get the whole conversation again, so nothing is lost.
+
+**Limits that protect the system:** 300 characters per message, 100 messages per order, no more than 8 messages in 10 seconds, and a chat is closed after the food is handed over.
+
+**Say it back:** "Why do we use a WebSocket for the chat but not for the kitchen board?"
+
+---
+
+## 19. Several servers, and what Redis would do
+
+Right now one backend server holds all the open connections (the radio listeners and the phone calls) in its memory. With one server this is perfect.
+
+Imagine two servers instead. The customer is connected to server A, the kitchen tablet to server B. The customer sends a message to A. A knows nothing about the tablet, because it is connected to B. The message gets lost on the way.
+
+**Redis is a message board both servers read.** When A receives a message, it pins a note "order 42: new message" on the board. Both servers watch the board, so B sees the note and passes it on to the tablet. The database still stores the real data; the board only carries the "something happened" nudge.
+
+**Do we need it?** Not yet. One server handles thousands of open connections. You only add Redis when you run several servers, for example behind a load balancer or to update the app without downtime. There is a cheaper option, too: the PostgreSQL database we already have can pass such nudges between servers (it is called LISTEN/NOTIFY), so the first step might need no new software at all. The full plan is in `docs/SCALING.md`.
+
+**Say it back:** "Why would a second server break the chat, and what would you add?"
+
+---
+
+## 20. Two ideas saved for later: calling the waiter, and a shared table cart
+
+**Call the waiter (not built yet).** A customer taps one button, "Call waiter", on their table or order page. Staff screens show an alert immediately, with the table and the time. A staff member taps "On my way", and the customer's screen changes to "Someone is coming". It needs a WebSocket (a phone call) for two reasons: it must arrive instantly, and the customer needs an immediate reply that someone saw it, which is the "acknowledgement". It would reuse the chat plumbing from section 18. It also needs the app to know the table, for example through a table number the customer enters or a QR code on the table.
+
+**Shared table cart (not built yet).** Four friends at one table each open the menu on their own phone, but they all add dishes to the same cart. When one person adds a pizza, the other three see it appear at once, and one person pays. This is "collaboration": many people changing the same thing at the same moment. The hard part is not the connection, it is the rules: two people changing the same dish at the same time, who is allowed to pay, and what happens when someone leaves. It is a great project, but bigger than the chat.
+
+---
+
+## 21. The food assistant: rules for safety, AI for words
+
+**What you see:** a "Food assistant" page. You tick conditions such as diabetes, high blood pressure, acid reflux or a nut allergy (or just write "I have diabetes" in the message) and ask what to eat. You get dishes from our menu with the reason each one fits ("Low in sugar", "No nuts").
+
+**The key idea: two locks, and only one of them is the AI.**
+1. **The checklist (plain program code).** Each condition is a clear rule, like a pharmacist's checklist: for diabetes, only dishes low in sugar; for high blood pressure, only dishes low in salt; for a nut allergy, no dish that contains nuts. The program applies these rules to the whole menu and keeps only the dishes that pass all of them. This happens the same way every time, and it is tested.
+2. **The AI helper (optional).** If you give the app an Anthropic key, Claude receives only the short list of dishes that already passed the checklist. It chooses from them and writes a friendly answer. Even then, the program checks that every dish it names really is on the approved list, and throws away anything else. If the AI is off, slow, or says something unusable, the app writes the answer itself from templates. So the feature never depends on the AI.
+
+**Why this design?** An AI can be confidently wrong. For anything health-related we never let it decide what is safe. The AI is the polite waiter; the checklist is the kitchen's safety rules.
+
+**Honest limits (say these out loud):**
+- The numbers for each dish (how sugary, salty or spicy, which allergens) are my **estimates** from the dish descriptions, not tested nutrition data. A real restaurant must replace them with facts from its recipes.
+- "Low sugar" for diabetes looks at sugar only, not total carbohydrates (pasta and pizza are carbohydrates).
+- A kitchen can have cross-contamination, so the page always says: not medical advice, confirm allergies with staff.
+- If the AI is on, what you type goes to Anthropic, a third party. The page says so, and nothing else about you (no name or email) is sent. Each person can ask 20 questions per 10 minutes, which also controls cost.
+- Free-text detection is simple word matching ("I have diabetes", "allergic to nuts"). It leans toward being too careful, but it can miss unusual wording. The tick-boxes are the precise way to choose.
+
+**Say it back:** "How do we stop the AI from recommending a dish with nuts to someone with a nut allergy?"
+
+---
+
+## 22. Where to go next
+
+When you feel comfortable with sections 1 to 21, we can turn the ideas into short answers in your own words, one topic at a time. If a section is unclear, point at it and I will explain it differently.

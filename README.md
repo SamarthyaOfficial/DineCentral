@@ -49,6 +49,14 @@ Created automatically on startup (disable with `APP_SEED_DEMO_USERS=false`). Pas
 
 Pick the matching door on the start page: Customer, Restaurant team (kitchen, staff) or Manager. A wrong door is refused. You can also click **Sign up** at the customer door to create your own customer account.
 
+## Food assistant: built-in rules, optional AI
+
+The assistant works with no setup: safety rules written in code filter the menu for each condition. To let Claude word the answers (it still can only choose among dishes the rules approved):
+1. Create an API key in the [Anthropic Console](https://console.anthropic.com) (usage is billed to that account).
+2. In `.env` set `ANTHROPIC_API_KEY=...` (never commit it), optionally `ANTHROPIC_MODEL=` (default `claude-opus-5-5`; a smaller model costs less), then `docker compose up -d`.
+
+The dish facts the rules use (sugar, salt, spice, allergens) are **estimates**, not tested nutrition data. See `docs/decisions/0017-food-assistant-rules-first-ai-second.md`.
+
 ## Payments: mock by default, Stripe test mode optional
 
 By default `PAYMENT_PROVIDER=mock`: checkout "pays" instantly, no account needed, and the UI says it is test mode.
@@ -85,6 +93,9 @@ Public: menu and branches. Everything else requires `Authorization: Bearer <toke
 | `GET/POST /api/manager/employees`, `PATCH /api/manager/employees/{id}` | List, create and deactivate employee accounts (managers) |
 | `GET/POST /api/manager/shifts`, `DELETE /api/manager/shifts/{id}`, `GET /api/manager/attendance` | Plan shifts and read the daily attendance report (managers) |
 | `GET /api/manager/dashboard?days=7&branchId=` | Sales, top dishes, branch comparison, live counts (managers) |
+| `WS /ws/chat` | Order chat (WebSocket). First message `{"type":"join","orderId":..,"token":..}`; customer, branch staff and managers only |
+| `GET /api/chat/orders/{id}/messages` | The same conversation over plain HTTP (same access rules) |
+| `GET /api/assistant/conditions`, `POST /api/assistant/chat` | Food assistant: conditions list, and ask for dishes that suit conditions (login required, 20 questions per 10 minutes) |
 
 ## Smart (mood) search
 
@@ -112,7 +123,8 @@ cd frontend && npm run lint       # oxlint
 
 - **Start page** ("Who are you?"): customer, restaurant team or manager door. The server decides the real role.
 - **Customers:** photo menu, veg / non-veg filter, smart mood search, cart, account, checkout, order history with a live progress bar. Dark and light themes.
-- **Kitchen:** live board (New, Preparing, Ready), clock in/out, own shifts.
+- **Customer extras:** a **Food assistant** (tick diabetes, low salt, allergies...; it suggests dishes that fit) and a **chat with the kitchen** on each paid order.
+- **Kitchen:** live board (New, Preparing, Ready) with a chat per order and a "new message" badge, clock in/out, own shifts.
 - **Counter staff:** live list of ready orders to hand over, clock in/out.
 - **Managers:** dashboard, employee accounts, schedule and attendance, simulated cameras, plus the kitchen and counter screens for any branch.
 - Photo credits are on the site at `/credits` and in `docs/PHOTO_CREDITS.md`.
