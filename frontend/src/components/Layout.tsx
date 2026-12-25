@@ -22,7 +22,7 @@ export default function Layout() {
       </a>
       <header className="border-b border-gray-200">
         <div className="mx-auto w-full max-w-[1920px] flex flex-wrap items-center gap-4 px-4 py-4 sm:px-8 lg:px-12">
-          <Link to="/store" id="nav-home" data-track="nav-home" aria-label="DineCentral, home">
+          <Link to="/" id="nav-home" data-track="nav-home" aria-label="DineCentral, start page" title="Start page">
             <Logo />
           </Link>
           <nav aria-label="Main" className="flex items-center gap-4 text-sm">
@@ -34,9 +34,6 @@ export default function Layout() {
             </Link>
             <Link to="/branches" id="nav-branches" data-track="nav-branches" className="hover:underline">
               Branches
-            </Link>
-            <Link to="/" id="nav-start" data-track="nav-start" className="hover:underline">
-              Start page
             </Link>
           </nav>
           {showHeaderSearch && (
@@ -77,9 +74,6 @@ export default function Layout() {
       <main id="main" className="mx-auto w-full max-w-[1920px] overflow-x-clip px-4 py-4 sm:px-8 lg:px-12">
         <PageTransition />
       </main>
-      <footer className="mx-auto w-full max-w-[1920px] px-4 py-4 text-xs text-gray-500 sm:px-8 lg:px-12">
-        <Link to="/credits" id="nav-credits" data-track="nav-credits" className="hover:underline">Photo credits</Link>
-      </footer>
     </div>
   )
 }

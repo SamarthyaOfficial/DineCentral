@@ -1,21 +1,22 @@
 import { Link } from 'react-router-dom'
 import { useAuth } from '../auth/AuthProvider'
 import { LogoMark, Wordmark } from '../components/Logo'
+import RoleIcon from '../components/RoleIcon'
 import ThemeToggle from '../components/ThemeToggle'
 import { homeFor, roleLabel } from '../lib/roles'
 
 interface Door {
   id: string
   to: string
-  emoji: string
+  icon: 'customer' | 'team' | 'manager'
   title: string
   text: string
 }
 
 const DOORS: Door[] = [
-  { id: 'role-customer', to: '/store', emoji: '🛒', title: 'Customer', text: 'Browse the menu, order and track your food.' },
-  { id: 'role-team', to: '/team/login', emoji: '👩‍🍳', title: 'Restaurant team', text: 'Kitchen and counter staff sign in here.' },
-  { id: 'role-manager', to: '/manager/login', emoji: '📊', title: 'Manager', text: 'Branches, staff, attendance and sales.' },
+  { id: 'role-customer', to: '/store', icon: 'customer', title: 'Customer', text: 'Browse the menu, order and track your food.' },
+  { id: 'role-team', to: '/team/login', icon: 'team', title: 'Restaurant team', text: 'Kitchen, counter and delivery staff sign in here.' },
+  { id: 'role-manager', to: '/manager/login', icon: 'manager', title: 'Manager', text: 'Branches, staff, attendance and sales.' },
 ]
 
 /**
@@ -65,13 +66,17 @@ export default function GatewayPage() {
           <li key={d.id}>
             <Link to={d.to} id={d.id} data-track={d.id}
               className="card-3d block h-full rounded-2xl border border-gray-200 p-8 text-center hover:bg-orange-50">
-              <span aria-hidden="true" className="text-6xl">{d.emoji}</span>
+              <RoleIcon role={d.icon} />
               <span className="mt-4 block text-2xl font-semibold sm:text-3xl">{d.title}</span>
               <span className="mt-2 block text-base text-gray-600 sm:text-lg">{d.text}</span>
             </Link>
           </li>
         ))}
       </ul>
+      {/* The one place the photographers are credited: their licences require it. */}
+      <p className="mt-10 text-center">
+        <Link to="/credits" id="nav-credits" data-track="nav-credits" className="text-xs text-gray-500 hover:underline">Image credits</Link>
+      </p>
     </main>
   )
 }

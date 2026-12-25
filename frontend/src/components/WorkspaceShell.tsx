@@ -40,7 +40,9 @@ export default function WorkspaceShell() {
     <div className="min-h-screen">
       <header className="border-b border-gray-200">
         <div className="mx-auto w-full max-w-[1920px] flex flex-wrap items-center gap-4 px-4 py-4 sm:px-8 lg:px-12">
-          <Logo />
+          <Link to="/" id="nav-home" aria-label="DineCentral, start page" title="Start page">
+            <Logo />
+          </Link>
           <span className="rounded-full bg-orange-100 px-3 py-0.5 text-sm font-medium text-orange-800" id="workspace-title">
             {shell.title}
           </span>
@@ -61,7 +63,6 @@ export default function WorkspaceShell() {
                 {user.branchId !== null && ` · branch #${user.branchId}`}
               </span>
             )}
-            <Link to="/" id="nav-start" className="hover:underline">Start page</Link>
             <button type="button" id="nav-logout" onClick={signOut}
               className="rounded border border-gray-300 px-2 py-1 hover:bg-gray-50">
               Log out
