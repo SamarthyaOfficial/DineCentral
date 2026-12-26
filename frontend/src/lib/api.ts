@@ -1,4 +1,5 @@
 import { clearSession, getToken } from './authStore'
+import { apiUrl } from './backend'
 import type {
   AreaOverview,
   AssistantCondition,
@@ -52,7 +53,7 @@ export function describeProblem(status: number, body: unknown): { message: strin
 // If the user is logged in, the JWT goes in the Authorization header automatically.
 async function request<T>(method: 'GET' | 'POST' | 'PATCH' | 'DELETE', url: string, body?: unknown): Promise<T> {
   const token = getToken()
-  const res = await fetch(url, {
+  const res = await fetch(apiUrl(url), {
     method,
     headers: {
       ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}),

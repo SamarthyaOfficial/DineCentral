@@ -33,6 +33,8 @@ public class SecurityConfig {
                 // CSRF protection defends cookie-based sessions. We use no cookies: the token is
                 // sent explicitly in a header, which another site cannot make a browser do.
                 .csrf(AbstractHttpConfigurer::disable)
+                // CORS: the website may be hosted on another address (Vercel), see corsConfigurationSource.
+                .cors(org.springframework.security.config.Customizer.withDefaults())
                 // STATELESS: the server keeps no session; every request proves itself via the JWT.
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
@@ -70,6 +72,19 @@ public class SecurityConfig {
                 // Our filter must run before Spring's default login filter.
                 .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class);
         return http.build();
+    }
+
+    /** Which other websites' pages may call the API from a browser: only ours. No cookies are involved. */
+    @Bean
+    public org.springframework.web.cors.CorsConfigurationSource corsConfigurationSource(AllowedOrigins origins) {
+        var cors = new org.springframework.web.cors.CorsConfiguration();
+        cors.setAllowedOrigins(origins.list());
+        cors.setAllowedMethods(java.util.List.of("GET", "POST", "PATCH", "DELETE", "OPTIONS"));
+        cors.setAllowedHeaders(java.util.List.of("Authorization", "Content-Type"));
+        cors.setMaxAge(3600L); // browsers may remember the answer for an hour
+        var source = new org.springframework.web.cors.UrlBasedCorsConfigurationSource();
+        source.registerCorsConfiguration("/api/**", cors);
+        return source;
     }
 
     private static boolean isWebsitePath(String path) {

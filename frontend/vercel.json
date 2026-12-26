@@ -1,0 +1,7 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "vite",
+  "buildCommand": "VITE_BACKEND_URL=https://dinecentral.onrender.com npm run build",
+  "outputDirectory": "dist",
+  "rewrites": [{ "source": "/((?!assets/|brand/|dishes/|favicon).*)", "destination": "/index.html" }]
+}

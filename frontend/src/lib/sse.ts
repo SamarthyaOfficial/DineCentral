@@ -1,4 +1,5 @@
 import { clearSession, getToken } from './authStore'
+import { apiUrl } from './backend'
 
 export interface SseMessage {
   event: string
@@ -68,7 +69,7 @@ export function openEventStream(url: string, handlers: StreamHandlers): () => vo
       try {
         controller = new AbortController()
         const token = getToken()
-        const res = await fetch(url, {
+        const res = await fetch(apiUrl(url), {
           headers: { Accept: 'text/event-stream', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
           signal: controller.signal,
         })

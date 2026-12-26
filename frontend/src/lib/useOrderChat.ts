@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { getToken } from './authStore'
+import { wsUrl } from './backend'
 import { applyFrame, initialChatState, parseFrame, reconnectDelay, type ChatState } from './chatLogic'
 
 const PING_MS = 25_000
@@ -31,8 +32,7 @@ export function useOrderChat(orderId: number | null): {
     let pingTimer: ReturnType<typeof setInterval> | undefined
 
     const connect = () => {
-      const scheme = window.location.protocol === 'https:' ? 'wss' : 'ws'
-      const socket = new WebSocket(`${scheme}://${window.location.host}/ws/chat`)
+      const socket = new WebSocket(wsUrl('/ws/chat'))
       socketRef.current = socket
       let joined = false
       let refused = false
