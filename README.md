@@ -6,7 +6,7 @@
 
 A restaurant operations platform for **customers** (menu, cart, checkout, live order tracking), **staff** (clock in/out, kitchen display) and **managers** (attendance, sales, branches).
 
-> Status: **all planned phases built.** A multi-branch restaurant platform: customers browse a photo menu (with mood search), order and pay, and track the order live; kitchen and counter staff work from live screens and a time clock; managers see sales, staff, schedules and a simulated camera wall. Details in [`docs/ROADMAP.md`](docs/ROADMAP.md).
+> Status: **all planned phases built.** A multi-branch restaurant platform: customers browse a photo menu (with mood search), order and pay, and track the order live; kitchen and counter staff work from live screens and a time clock; managers see sales, staff, schedules and a simulated camera wall.
 
 **Stack:** Java 21 · Spring Boot 3 · Spring Data JPA · Flyway · PostgreSQL + pgvector · local embedding model (ONNX) · React · Vite · TypeScript · Tailwind · Docker Compose
 
@@ -60,7 +60,7 @@ The assistant works with no setup: safety rules written in code filter the menu 
 1. Create an API key in the [Anthropic Console](https://console.anthropic.com) (usage is billed to that account).
 2. In `.env` set `ANTHROPIC_API_KEY=...` (never commit it), optionally `ANTHROPIC_MODEL=` (default `claude-opus-5-5`; a smaller model costs less), then `docker compose up -d`.
 
-The dish facts the rules use (sugar, salt, spice, allergens) are **estimates**, not tested nutrition data. See `docs/decisions/0017-food-assistant-rules-first-ai-second.md`.
+The dish facts the rules use (sugar, salt, spice, allergens) are **estimates**, not tested nutrition data.
 
 ## Payments: mock by default, Stripe test mode optional
 
@@ -109,7 +109,7 @@ Public: menu and branches. Everything else requires `Authorization: Bearer <toke
 
 ## Smart (mood) search
 
-Type a feeling instead of a dish name: *spicy*, *sugar rush*, *refreshing*, *comfort food*, or even *chatpata*. A small AI model that runs **inside the backend** (no keys, no internet, no cost) places every dish on a "map of meanings"; your words are placed on the same map and the nearest dishes win. Results show why they matched. Exact-word search is still available on the search page. How it works and its limits: `docs/decisions/0011-mood-search-embeddings-pgvector.md`.
+Type a feeling instead of a dish name: *spicy*, *sugar rush*, *refreshing*, *comfort food*, or even *chatpata*. A small AI model that runs **inside the backend** (no keys, no internet, no cost) places every dish on a "map of meanings"; your words are placed on the same map and the nearest dishes win. Results show why they matched. Exact-word search is still available on the search page.
 
 The database image is built from `db/Dockerfile` (Postgres 16 + the pgvector extension), so the first `docker compose up --build` also compiles pgvector (about a minute). The first backend start embeds the 36 dishes in a few seconds.
 
@@ -137,7 +137,7 @@ cd frontend && npm run lint       # oxlint
 - **Kitchen:** live board (New, Preparing, Ready) with a chat per order and a "new message" badge, clock in/out, own shifts.
 - **Counter staff:** live list of ready orders to hand over, clock in/out.
 - **Managers:** dashboard, employee accounts, schedule and attendance, simulated cameras, plus the kitchen and counter screens for any branch.
-- Photo credits are on the site at `/credits` and in `docs/PHOTO_CREDITS.md`.
+- Photo credits are on the site at `/credits`.
 
 ## Project layout
 
@@ -147,22 +147,16 @@ DineCentral/
 │   └── src/main/resources/db/migration/   Flyway SQL migrations (schema + seed)
 ├── db/               Dockerfile: Postgres 16 + pgvector
 ├── frontend/         React + Vite + TypeScript + Tailwind
-├── docs/
-│   ├── STUDY_GUIDE.md       plain-English explanation of every idea (start here)
-│   ├── ROADMAP.md, DEPLOYMENT.md, PHOTO_CREDITS.md
-│   ├── INTERVIEW_NOTES.md   architecture, flows, trade-offs, glossary
-│   └── decisions/           short decision records (why monolith, why Postgres...)
 ├── docker-compose.yml
 └── .env.example
 ```
 
 ## Analytics-ready
 
-The storefront is prepared for an external analytics tracker but does not depend on one. Set `VITE_CLICKSTREAM_URL` in `.env` to load `${VITE_CLICKSTREAM_URL}/tracker.js`; leave it empty and nothing happens. See `docs/decisions/0006-analytics-ready-not-coupled.md`.
+The storefront is prepared for an external analytics tracker but does not depend on one. Set `VITE_CLICKSTREAM_URL` in `.env` to load `${VITE_CLICKSTREAM_URL}/tracker.js`; leave it empty and nothing happens.
 
 ## Roadmap
 
-Full plain-English plan in [`docs/ROADMAP.md`](docs/ROADMAP.md).
 
 - [x] **Phase 0**: skeleton, Docker Compose, hello endpoint
 - [x] **Phase 1**: storefront MVP (menu, search, cart, seed data)
@@ -173,7 +167,7 @@ Full plain-English plan in [`docs/ROADMAP.md`](docs/ROADMAP.md).
 - [x] **Phase 4**: live kitchen display + live order tracking
 - [x] **Phase 5**: staff clock in/out, shifts, employee profiles
 - [x] **Phase 6**: manager dashboard
-- [x] **Phase 7** (stretch): simulated CCTV wall, multi-branch throughout; deployment is documented, not performed (`docs/DEPLOYMENT.md`)
+- [x] **Phase 7** (stretch): simulated CCTV wall, multi-branch throughout; deployed on Vercel and Render
 
 ## Screenshots
 
