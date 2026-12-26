@@ -2,7 +2,20 @@
 <!-- A Trusted Web Activity: the live website, shown full screen by the phone's own Chrome. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Android 11+ hides other apps unless we say which ones we need: here, a web browser (Chrome).
+         Normally merged in from the library's manifest; scripts/build-apk.py does not merge, so it is written here. -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <category android:name="android.intent.category.BROWSABLE" />
+            <data android:scheme="https" />
+        </intent>
+        <intent>
+            <action android:name="android.support.customtabs.action.CustomTabsService" />
+        </intent>
+    </queries>
     <application
+        android:appComponentFactory="androidx.core.app.CoreComponentFactory"
         android:allowBackup="false"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name">

@@ -17,7 +17,7 @@ LIBS, WORK = os.path.join(CACHE, 'libs'), os.path.join(CACHE, 'build')
 SRC = os.path.join(ROOT, 'android', 'app', 'src', 'main')
 SDK = os.environ.get('ANDROID_HOME') or os.path.join(os.environ['LOCALAPPDATA'], 'Android', 'Sdk')
 PACKAGE = 'io.github.samarthyaofficial.dinecentral'
-VERSION_CODE, VERSION_NAME, MIN_SDK, TARGET_SDK = 1, '1.0', 23, 36
+VERSION_CODE, VERSION_NAME, MIN_SDK, TARGET_SDK = 2, '1.1', 23, 36
 REPOS = ['https://dl.google.com/dl/android/maven2/', 'https://repo.maven.apache.org/maven2/']
 WANTED = [('com.google.androidbrowserhelper', 'androidbrowserhelper', '2.5.0')]
 
