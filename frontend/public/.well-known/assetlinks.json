@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "io.github.samarthyaofficial.dinecentral",
+      "sha256_cert_fingerprints": [
+        "08:8B:5D:6F:F1:0A:4C:99:A3:27:EC:46:B1:C1:93:DF:F3:2D:4D:3F:81:24:4E:C1:31:F9:41:97:9F:1B:85:C6"
+      ]
+    }
+  }
+]

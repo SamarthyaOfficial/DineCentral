@@ -2,6 +2,8 @@
 
 **Live demo:** https://dine-central-delta.vercel.app (free hosting: after a pause, loading data can take a minute or two while the server wakes).
 
+**Android app:** the APK is the live site shown full screen (a Trusted Web Activity). Build it with `python scripts/build-apk.py` (needs the Android SDK and your own signing key); the source is in `android/`.
+
 A restaurant operations platform for **customers** (menu, cart, checkout, live order tracking), **staff** (clock in/out, kitchen display) and **managers** (attendance, sales, branches).
 
 > Status: **all planned phases built.** A multi-branch restaurant platform: customers browse a photo menu (with mood search), order and pay, and track the order live; kitchen and counter staff work from live screens and a time clock; managers see sales, staff, schedules and a simulated camera wall. Details in [`docs/ROADMAP.md`](docs/ROADMAP.md).

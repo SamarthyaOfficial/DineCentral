@@ -16,3 +16,12 @@ Thumbs.db
 
 # Created by a VS Code extension, not part of this project
 .github/modernize/
+
+# Android build output and machine settings; signing keys never belong in the repo
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+*.p12
+*.jks
+*.apk
