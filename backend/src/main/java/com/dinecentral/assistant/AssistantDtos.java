@@ -2,6 +2,7 @@ package com.dinecentral.assistant;
 
 import com.dinecentral.menu.MenuItemDto;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.Pattern;
@@ -17,7 +18,13 @@ public final class AssistantDtos {
 
     public record TurnRequest(
             @NotBlank @Pattern(regexp = "user|assistant", message = "role must be user or assistant") String role,
-            @NotBlank @Size(max = 500, message = "Messages can be at most 500 characters") String content) {
+            @NotBlank @Size(max = 2000, message = "That message is too long") String content) {
+
+        /** The 500 limit is for what a PERSON types. Earlier AI answers, sent back as context, can be longer. */
+        @AssertTrue(message = "Messages can be at most 500 characters")
+        public boolean isUserMessageShortEnough() {
+            return !"user".equals(role) || content == null || content.length() <= 500;
+        }
     }
 
     public record ChatRequest(

@@ -106,6 +106,14 @@ class AssistantApiIntegrationTest extends AbstractIntegrationTest {
     }
 
     @Test
+    void aLongEarlierAnswerDoesNotBlockTheNextQuestion() throws Exception {
+        String body = "{\"messages\":[{\"role\":\"user\",\"content\":\"hi\"},{\"role\":\"assistant\",\"content\":\"" + "a".repeat(1201)
+                + "\"},{\"role\":\"user\",\"content\":\"and a drink?\"}]}";
+        mvc.perform(post("/api/assistant/chat").header("Authorization", newCustomer()).contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isOk());
+    }
+
+    @Test
     void badRequestsAreRefusedCleanly() throws Exception {
         String me = newCustomer();
         mvc.perform(post("/api/assistant/chat").header("Authorization", me).contentType(MediaType.APPLICATION_JSON)
