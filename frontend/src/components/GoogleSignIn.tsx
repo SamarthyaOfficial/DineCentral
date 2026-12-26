@@ -13,6 +13,8 @@ declare global {
 }
 
 const SCRIPT = 'https://accounts.google.com/gsi/client'
+/** Pauses between attempts to read the settings: the free server can take over a minute to wake. */
+const RETRY_MS = [3000, 7000, 15000, 30000, 45000, 60000]
 
 function loadGoogleScript(): Promise<void> {
   if (window.google) return Promise.resolve()
@@ -36,7 +38,7 @@ function loadGoogleScript(): Promise<void> {
 export default function GoogleSignIn({ onSignedIn }: { onSignedIn: () => void }) {
   const { signInWithGoogle } = useAuth()
   const box = useRef<HTMLDivElement>(null)
-  const [clientId, setClientId] = useState<string | null>(null)
+  const [clientId, setClientId] = useState<string | null | undefined>(undefined)
   const [error, setError] = useState<string | null>(null)
   // The latest callbacks, so Google's button does not have to be drawn again when they change.
   const handle = useRef<(credential: string) => void>(() => {})
@@ -50,13 +52,24 @@ export default function GoogleSignIn({ onSignedIn }: { onSignedIn: () => void })
     }
   })
 
+  // undefined = still asking; null = Google sign-in is not set up (or we gave up)
   useEffect(() => {
     let live = true
-    fetchConfig()
-      .then((c) => live && setClientId(c.googleClientId))
-      .catch(() => {})
+    let timer: ReturnType<typeof setTimeout> | undefined
+    let attempt = 0
+    const ask = () => {
+      fetchConfig()
+        .then((c) => live && setClientId(c.googleClientId))
+        .catch(() => {
+          if (!live) return
+          if (attempt < RETRY_MS.length) timer = setTimeout(ask, RETRY_MS[attempt++])
+          else setClientId(null)
+        })
+    }
+    ask()
     return () => {
       live = false
+      clearTimeout(timer)
     }
   }, [])
 
@@ -75,7 +88,10 @@ export default function GoogleSignIn({ onSignedIn }: { onSignedIn: () => void })
     }
   }, [clientId])
 
-  if (!clientId) return null
+  if (clientId === null) return null
+  if (clientId === undefined) {
+    return <p role="status" className="mb-4 text-center text-sm text-gray-500">Loading Google sign-in… (the server may be waking up)</p>
+  }
   return (
     <div className="mx-auto mb-4 flex max-w-sm flex-col items-center">
       <div ref={box} id="google-signin" />
