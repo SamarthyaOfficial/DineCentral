@@ -1,6 +1,8 @@
 # Deployment
 
-**Live:** https://dinecentral.onrender.com (Render, free plan)
+**Live:** https://dine-central-delta.vercel.app (website on Vercel) with the API at https://dinecentral.onrender.com (Render, free plan).
+
+The website is deployed by **Vercel** from the `frontend` folder (`frontend/vercel.json` sets the backend address). The backend accepts browser requests only from `FRONTEND_URL`, its own address and localhost.
 
 ## How it is hosted
 One Render **web service** built from the root `Dockerfile` (the website is built and packed inside the backend, so there is one web address) and one Render **PostgreSQL** database, both described in `render.yaml`. Pushing to the `main` branch on GitHub redeploys automatically. `docker-compose.yml` is for local development only.
@@ -15,7 +17,7 @@ One Render **web service** built from the root `Dockerfile` (the website is buil
 | `DELIVERY_PROVIDER`, `DOORDASH_*` | optional DoorDash Drive test mode |
 
 ## Google sign-in on the live site
-In Google Cloud Console > Google Auth Platform > Clients, add `https://dinecentral.onrender.com` to **Authorised JavaScript origins**. While the consent screen is in **Testing**, only listed test users can sign in; publish it to let anyone in.
+In Google Cloud Console > Google Auth Platform > Clients, add `https://dine-central-delta.vercel.app` to **Authorised JavaScript origins**. While the consent screen is in **Testing**, only listed test users can sign in; publish it to let anyone in.
 
 ## Limits of the free plan (check Render's current terms)
 - The service sleeps when idle; the next visit can take a minute or more.

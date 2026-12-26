@@ -644,7 +644,7 @@ Not set up yet: automatic testing on every push (**CI**), monitoring, backups.
 
 ## 32. Going live (done)
 
-The code is on GitHub. **Render** builds one container from the `Dockerfile` (website inside the backend) and runs it next to a Render PostgreSQL database, both described in `render.yaml`. A push to the `main` branch rebuilds and replaces the live version. Users only open https://dinecentral.onrender.com. The free plan sleeps when idle. An Android **APK** (an app-shaped window onto the live site) is still to come.
+The code is on GitHub. **Render** builds one container from the `Dockerfile` (website inside the backend) and runs it next to a Render PostgreSQL database, both described in `render.yaml`. A push to the `main` branch rebuilds and replaces the live version. The website itself is served by **Vercel** (fast, never asleep) and talks to the Render backend; because the two addresses differ, the backend lists which websites it accepts (**CORS**). Users only open https://dine-central-delta.vercel.app. The free plan sleeps when idle. An Android **APK** (an app-shaped window onto the live site) is still to come.
 
 ## 33. Delivery and Google sign-in
 

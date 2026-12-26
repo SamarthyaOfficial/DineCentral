@@ -31,6 +31,9 @@ services:
       # Password of the staff/manager test accounts on the live site: read it in Render > Environment.
       - key: APP_DEMO_PASSWORD
         generateValue: true
+      # Where the website is hosted (Vercel). The backend accepts browser requests from it and sends payments back to it.
+      - key: FRONTEND_URL
+        value: https://dine-central-delta.vercel.app
       - key: GOOGLE_CLIENT_ID
         value: 616430013175-5gakk2i030knc7v3tnuqa72660bbc4dh.apps.googleusercontent.com
       # Food assistant: add ASSISTANT_API_KEY in the dashboard to switch the AI on.

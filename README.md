@@ -1,6 +1,6 @@
 # DineCentral
 
-**Live demo:** https://dinecentral.onrender.com (free hosting: the first visit after a pause can take a minute).
+**Live demo:** https://dine-central-delta.vercel.app (free hosting: after a pause, loading data can take a minute or two while the server wakes).
 
 A restaurant operations platform for **customers** (menu, cart, checkout, live order tracking), **staff** (clock in/out, kitchen display) and **managers** (attendance, sales, branches).
 
